@@ -44,7 +44,7 @@ in the `lensCalibration` directory, and its database ID. You can get the
 database ID from the web interface page you downloaded the image from, which
 should be of the form
 
-`https://meteorpi.cambridgesciencecentre.org/image.php?id=20160317_041000_b309ab712316f6f1`
+`https://pigazing.dcford.org.uk/image.php?id=20160317_041000_b309ab712316f6f1`
 
 In this case, the database ID is `20160317_041000_b309ab712316f6f1`.
 

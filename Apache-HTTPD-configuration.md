@@ -10,18 +10,18 @@ To run over HTTPS, which is essential as we use basic authorization headers whic
 
 ## Virtual Host Configuration
 
-Add the following file into `/etc/apache2/sites-available/` called `pigazing.cambridgesciencecentre.org.conf` (match to your actual host name). Once you've created it activate it using `sudo a2ensite pigazing.cambridgesciencecentre.org.conf`.
+Add the following file into `/etc/apache2/sites-available/` called `pigazing.dcford.org.uk.conf` (match to your actual host name). Once you've created it activate it using `sudo a2ensite pigazing.cambridgesciencecentre.org.conf`.
 
 ````xml
 <VirtualHost *:80>
-        ServerName pigazing.cambridgesciencecentre.org
+        ServerName pigazing.dcford.org.uk
         RewriteEngine on
         ReWriteCond %{SERVER_PORT} !^443$
         RewriteRule ^/(.*) https://%{HTTP_HOST}/$1 [NC,R,L]
 </VirtualHost>
 <VirtualHost *:443>
         DocumentRoot /home/pigazing/git/pi-gazing/src/cameraWebsite/src
-        ServerName pigazing.cambridgesciencecentre.org
+        ServerName pigazing.dcford.org.uk
         SSLEngine On
         SSLCertificateFile    /home/pigazing/pigazing_cert.pem
         SSLCertificateKeyFile /home/pigazing/pigazing_cert.key

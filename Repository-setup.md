@@ -1,5 +1,5 @@
 These instructions describe how to set up a central database server for cameras to upload their observations to.
-Cambridge Science Centre host one such server at `https://pigazing.cambridgesciencecentre.org`, but you may set up
+We host one such server at `https://pigazing.dcford.org.uk`, but you may set up
 one of your own.
 
 This can be a useful thing to do for two reasons:

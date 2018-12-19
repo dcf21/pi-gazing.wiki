@@ -6,12 +6,6 @@ If you're an amateur astronomer we'd be very keen for you to install your own ca
 If you're a coder with an interest in visualising the data we've collected or improving our image analysis, there's
 also a lot that could be done here.
 
-Why not get in touch with us via [Twitter](https://twitter.com/pigazing) or
-[Facebook](https://m.facebook.com/pigazingcamera/) to discuss your ideas?
-
-Cambridge Science Centre only has one software developer currently working on Pi Gazing, so we can only offer limited
-technical support, but do our best to get you started!
-
 ## Code projects
 
 If you think you might want to code something cool with our data you've got two options:
@@ -43,4 +37,4 @@ Currently we have a
 but it doesn't work very well and Dominic needs to find some time to debug it.
 
 * Lots more educational projects. We want kids to learn about the night sky using Pi Gazing. To do this, we
-need lots more activities for them, described [here](https://pigazing.cambridgesciencecentre.org/projects.php).
+need lots more activities for them, described [here](https://pigazing.dcford.org.uk/projects.php).
