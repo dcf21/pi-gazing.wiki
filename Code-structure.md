@@ -1,4 +1,4 @@
-# The structure of the Meteor Pi software
+# The structure of the Pi Gazing software
 
 This pages gives an overview of the structure of the code on this GitHub repository. It is intended for those who
 would like to understand how the software works in more detail.
@@ -7,19 +7,19 @@ The code is in the `src` directory of this repository.
 
 ## The `sql` directory
 
-This contains the MySQL schema used to store Meteor Pi observations. You need to run `rebuild.sh` before using the
-Meteor Pi software to set up the local database, create the user account that the software uses, etc.
+This contains the MySQL schema used to store Pi Gazing observations. You need to run `rebuild.sh` before using the
+Pi Gazing software to set up the local database, create the user account that the software uses, etc.
 
 ## The `cmdLineReports` directory
 
-These scripts are not used in the normal operation of a Meteor Pi camera, but provide command line reports of the
+These scripts are not used in the normal operation of a Pi Gazing camera, but provide command line reports of the
 contents of the database. For example, you can call up a list of images recorded in the last 24 hours, or view them
 using the quick image viewer (qiv).
 
 ## The `cmdLineAdmin` directory
 
-These scripts are not used in the normal operation of a Meteor Pi camera, but are used for configuration purposes.
-For example, `deployPi.py` is used to go through the complete process of setting up a Meteor Pi installation on a
+These scripts are not used in the normal operation of a Pi Gazing camera, but are used for configuration purposes.
+For example, `deployPi.py` is used to go through the complete process of setting up a Pi Gazing installation on a
  Raspberry Pi (assuming you have already followed the [installation instructions](Software-setup-rpi).
 
 `updateObservatoryStatus.py` is used to set up or reconfigure an observatory profile in the database, which details

@@ -1,6 +1,6 @@
 # Software configuration
 
-The file `/home/pi/meteor-pi/installation_info.py` contains a list of settings
+The file `/home/pi/pi-gazing/installation_info.py` contains a list of settings
 which describe your set up. When you install a new system, it is important that you go through this file and ensure these
 settings are correct.
 
@@ -14,7 +14,7 @@ still want to configure the server to export observations to another machine.
 
 #### List of settings
 
-The settings in the file `/home/pi/meteor-pi/installation_info.py` are as follows:
+The settings in the file `/home/pi/pi-gazing/installation_info.py` are as follows:
 
 * `latitude`
 * `longitude`
@@ -31,7 +31,7 @@ coordinates of a road junction or park close to their home to avoid disclosing e
 
 These *must* be set if you are using your system to make observations.
 
-The `observatoryId` is a short identifier that must be unique for every Meteor Pi installation. If you plan to
+The `observatoryId` is a short identifier that must be unique for every Pi Gazing installation. If you plan to
 upload observations to public servers, you will need to ask us to issue you with a unique ID. The ID should not
 contain any spaces. Dashes are the only punctuation that should be used. We often use something like `obs-fred` for Fred's camera.
 
@@ -47,7 +47,7 @@ with the same ID, and both export to an external server, they will overwrite eac
 This is the name of the camera that you're using, and *must* be set if you are using your system to make observations.
 For example, it might be "watec_902h2_ultimate" or "watec_902h".
 
-This string *must* match the name of an entry in the file `meteor-pi/src/sensorProperties/sensors.xml`.
+This string *must* match the name of an entry in the file `pi-gazing/src/sensorProperties/sensors.xml`.
 
 If you're using a model of camera that we don't have an existing entry for, you should edit this file to enter
 some details for it. An entry might look like this:
@@ -66,14 +66,14 @@ some details for it. An entry might look like this:
 You should not change the `type` field from `webcam`. The field `upsidedown` should be set to 1 if the camera is
 mounted upside down in your housing; it rotates the images by 180 degrees.
 
-Note that this setting does not take affect unless you run the script `/home/dcf21/camsci/meteor-pi/src/cmdLineAdmin/updateObservatoryStatus.py`
+Note that this setting does not take affect unless you run the script `/home/dcf21/camsci/pi-gazing/src/cmdLineAdmin/updateObservatoryStatus.py`
 to update the database.
 
 * `defaultLens`
 
 This is the name of the lens that you're using, and *must* be set if you are using your system to make observations.
 
-This string *must* match the name of an entry in the file `meteor-pi/src/sensorProperties/lenses.xml`.
+This string *must* match the name of an entry in the file `pi-gazing/src/sensorProperties/lenses.xml`.
 
 If you're using a model of lens that we don't have an existing entry for, you should edit this file to enter
 some details for it. An entry might look like this:
@@ -95,7 +95,7 @@ quite severe.
 
 The setting "fov" should be set to the approximate width of field of the lens.
 
-Note that this setting does not take affect unless you run the script `/home/dcf21/camsci/meteor-pi/src/cmdLineAdmin/updateObservatoryStatus.py`
+Note that this setting does not take affect unless you run the script `/home/dcf21/camsci/pi-gazing/src/cmdLineAdmin/updateObservatoryStatus.py`
 to update the database.
 
 * `estimated_image_scale`

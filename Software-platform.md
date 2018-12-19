@@ -1,6 +1,6 @@
-# The Meteor Pi software platform
+# The Pi Gazing software platform
 
-All the software we use to control Meteor Pi cameras is all freely available in
+All the software we use to control Pi Gazing cameras is all freely available in
 this GitHub repository under an open source license (The Gnu General Public
 License V3).
 
@@ -15,14 +15,14 @@ time, it is even able to work out what direction the camera is pointing in, by
 monitoring which stars can be seen at which times.
 
 You don't need to understand the details of how our software works to use
-Meteor Pi. You can find [step-by-step instructions](Software-setup-rpi) on this
+Pi Gazing. You can find [step-by-step instructions](Software-setup-rpi) on this
 Wiki for setting up our software on a Raspberry Pi. The sections below give a
 brief overview of what the software does, but feel free to skip over them if
 you want.
 
 ## System requirements
 
-The Meteor Pi software platform is a mixture of C code and Python, and is
+The Pi Gazing software platform is a mixture of C code and Python, and is
 designed to run in Linux-like environments.  It is not possible to run it under
 Windows. We provide step-by-step instructions for setting it up on a Raspberry
 Pi computer, and it also runs well on any Linux PC.
@@ -38,9 +38,9 @@ are cheaply available.
 
 ## Flow diagram
 
-![Meteor Pi software operation](images/hardware_diagram.png)
+![Pi Gazing software operation](images/hardware_diagram.png)
 
-The diagram above show the workflow of a Meteor Pi camera. The first priority
+The diagram above show the workflow of a Pi Gazing camera. The first priority
 when a camera is switched on is to determine its time and location. Ideally
 this is done using a USB GPS dongle. If none is available, then a default
 latitude and longitude is read from a local configuration file, and if an
@@ -73,7 +73,7 @@ complete.
 ### Converting files to standard formats
 
 The first of these is to convert its observations from the previous night into
-standard file formats. We make Meteor Pi images available in PNG format, and
+standard file formats. We make Pi Gazing images available in PNG format, and
 videos available as MP4 files (encoded using H264). However, the encoding of
 these files takes time which is not available during the night time. Instead,
 the observations are stored in a raw format.
@@ -85,7 +85,7 @@ to use libx264 when the code finds itself running on other hardware platforms.
 
 ### Database administration
 
-Meteor Pi stores all of its observations in a MySQL database.
+Pi Gazing stores all of its observations in a MySQL database.
 
 The next task that the software does is to register all of the previous night's
 observations into the database.
@@ -102,16 +102,16 @@ camera's motion sensor, and an estimate of the sky clarity.
 At this point, the software may automatically upload all of its observations to
 a remote server, if it has been configured to do so.
 
-You are unlikely to want to browse your Meteor Pi observations on the same
+You are unlikely to want to browse your Pi Gazing observations on the same
 Raspberry Pi that you are using the make them, because the Pi will spend much
 of its time heavily-loaded, running the observing software. This makes it
 advantageous to upload your observations to a remote server, where you can host
-the Meteor Pi web interface and browse them at your leisure.
+the Pi Gazing web interface and browse them at your leisure.
 
 This structure also means that you can potentially have several cameras
 automatically upload observations to a single server, where they can be browsed
 together. It is the system we use to collate all the observations from the
-Meteor Pi network onto the Meteor Pi website.
+Pi Gazing network onto the Pi Gazing website.
 
 ### Determine the camera's orientation
 

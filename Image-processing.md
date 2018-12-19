@@ -1,19 +1,19 @@
 # Handling images from our cameras
 
-This page describes how each Meteor Pi observatory analyses the video it receives. You do not need to understand
+This page describes how each Pi Gazing observatory analyses the video it receives. You do not need to understand
 these details in order to use the software, but they are likely to be of interest if you plan to start tweaking
 the software.
 
 Analogue CCTV cameras such as the Watec 902H2 Ultimate that we use produce video frames at a rate of 25 per second.
 This is converted into a webcam-like device by a USB dongle -- the Easycap digitiser.
 
-The Meteor Pi software needs to analyse this video stream in real time, and on a Raspberry Pi this means the processing
-time is extremely tight. Whereas most of the Meteor Pi control software is written in Python, the video analysis is
+The Pi Gazing software needs to analyse this video stream in real time, and on a Raspberry Pi this means the processing
+time is extremely tight. Whereas most of the Pi Gazing control software is written in Python, the video analysis is
 written in optimised C code.
 
 ## Output data
 
-Each Meteor Pi camera produces two streams of observations. It takes long-exposure 30-second exposures once every
+Each Pi Gazing camera produces two streams of observations. It takes long-exposure 30-second exposures once every
 30 seconds. It is also motion sensitive, and records a video clip whenever a moving object is seen.
 
 The motion sensor needs to be extremely selective in what it triggers on. Thoughout the night, stars twinkle, clouds
@@ -38,7 +38,7 @@ important to separate out real changes in brightness from random noise.
 quite perfectly. For example, it may put a bright grey streak across an
 image, like a poorly tuned analogue TV.
 
-## How Meteor Pi works
+## How Pi Gazing works
 
 The video from the camera is read into a rolling buffer, around 30 seconds
 long.
@@ -105,11 +105,11 @@ This is set up so that there is almost always a time lapse exposure in progress
 together they'll get continuous lines marking the path of each star, without
 gaps between the exposures.
 
-These still exposures of semantic type `meteorpi:timelapse/lensCorr` are
+These still exposures of semantic type `pigazing:timelapse/lensCorr` are
 made simply by averaging video frames over the duration of the exposure. Barrel
 correction is applied to the image.
 
-Still exposures of type `meteorpi:timelapse/bgrdSub/lensCorr` are made by
+Still exposures of type `pigazing:timelapse/bgrdSub/lensCorr` are made by
 subtracting an estimate of the sky background from each pixel, and then
 applying a gain of 5x to the image. The sky background is estimated to be the
 modal (i.e. most common) brightness of each pixel over the preceding 20

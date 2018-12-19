@@ -1,5 +1,5 @@
 
-This page lists the parts needed to build a Meteor Pi installation.
+This page lists the parts needed to build a Pi Gazing installation.
 
 The total cost of the bits below is currently £470.
 
@@ -56,7 +56,7 @@ The total cost of the bits below is currently £470.
   well-shielded high-quality cables.
 
 * USB GPS receiver
-  - This is strictly optional, but does mean that your Meteor Pi camera will always have a good time signal, and know
+  - This is strictly optional, but does mean that your Pi Gazing camera will always have a good time signal, and know
   exactly where it is.
   - Widely available for around £35
   - For example: http://www.amazon.co.uk/GlobalSat-BU-353S4-Receiver-PORTABLE-RECEIVER/dp/B00F437ALU/ref=sr_1_2?ie=UTF8&qid=1434668661&sr=8-2&keywords=usb+gps

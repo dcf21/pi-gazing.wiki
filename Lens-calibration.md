@@ -1,13 +1,13 @@
 # Lens calibration
 
-If you use a wide-field lens in your Meteor Pi setup, you will almost certainly
+If you use a wide-field lens in your Pi Gazing setup, you will almost certainly
 need to calibrate the lens distortions which are present in its images.
 
 Most wide-field lenses produce severely distorted images, especially if they
 have adjustable zoom.
 
 Of course, this is not much of a concern for the average CCTV installation, but
-it is a severe problem for Meteor Pi. If these distortions are not corrected,
+it is a severe problem for Pi Gazing. If these distortions are not corrected,
 it is difficult for our software to judge how pixel coordinates in each frame
 relate to positions in the sky.
 
@@ -34,7 +34,7 @@ least 30 stars in the picture, spread widely across the field of view.
 
 ### Using a calibration image
 
-Copy the file into the directory `meteor-pi/src/lensCalibration`. You then need
+Copy the file into the directory `pi-gazing/src/lensCalibration`. You then need
 to create a JSON data file, where you will manually enter a list of stars which
 are in the image. Use the demo file,
 `20151218062000_Bury-St-Edmunds_frame_BS1_LC1.json` as a template.

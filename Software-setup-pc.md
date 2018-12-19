@@ -1,10 +1,10 @@
-# Setting up the Meteor Pi software on a Linux PC
+# Setting up the Pi Gazing software on a Linux PC
 
-This page lists the steps we follow to set up the Meteor Pi software on a desktop PC or laptop.
+This page lists the steps we follow to set up the Pi Gazing software on a desktop PC or laptop.
 
 There are two reasons why you might want to do this:
 
-* You might be planning to plug your Meteor Pi camera into your PC, and use your PC to analyse the video stream (instead
+* You might be planning to plug your Pi Gazing camera into your PC, and use your PC to analyse the video stream (instead
 of a Raspberry Pi).
 
 * You might be planning to use your PC as a central repository for your observations. In this case, you will have a
@@ -53,16 +53,16 @@ DEVICES="/dev/ttyUSB0"
 
 This is normally set up correctly on newer Ubuntu versions, but has been problematic in the past.
 
-#### Pull an image of the Meteor Pi control software from github
+#### Pull an image of the Pi Gazing control software from github
 
 ```bash
-git clone https://github.com/camsci/meteor-pi.git
+git clone https://github.com/camsci/pi-gazing.git
 ```
 
 #### Build code, and make directories for data storgae
 
 ```bash
-cd meteor-pi
+cd pi-gazing
 mkdir -p datadir/db_filestore
 mkdir -p datadir/thumbnails
 sudo chgrp www-data datadir/db_filestore
@@ -105,7 +105,7 @@ python installation. Some of the packages we need are not available in Ubuntu's 
 install them using Python's installer, pip. You probably don't want this messing with your system-wide setup!
 
 ```bash
-cd /home/pi/meteor-pi/
+cd /home/pi/pi-gazing/
 virtualenv virtual-env
 source ./virtual-env/bin/activate
 ```
@@ -115,7 +115,7 @@ Various python packages now need to be installed within the virtual environment.
 ```bash
 export LC_ALL=C
 pip install pyyaml MySQL-python numpy scipy pyfits pyopenssl ndg-httpsclient pyasn1 requests[security] pillow python-dateutil flask bcrypt
-cd /home/pi/meteor-pi/src/pythonModules/meteorpi_model
+cd /home/pi/pi-gazing/src/pythonModules/meteorpi_model
 python setup.py install
 cd ../meteorpi_db
 python setup.py install
@@ -123,7 +123,7 @@ cd ../meteorpi_server
 python setup.py install
 ```
 
-Note that once this is done, you need to run Meteor Pi scripts in your virtual
+Note that once this is done, you need to run Pi Gazing scripts in your virtual
 environment. In most cases, they are already executable, and the first line
 tells your shell to use your virtual python environment. This means that you
 should run them like this:
@@ -141,13 +141,13 @@ python myPythonScript.py
 unless you have run the activation script `virtual-env/bin/activate` beforehand. If that isn't possible, the following incantation also usually works:
 
 ```bash
-/home/pi/meteor-pi/virtual-env/bin/python myPythonScript.py
+/home/pi/pi-gazing/virtual-env/bin/python myPythonScript.py
 ```
 
 #### Set up the MySQL database
 
 ```bash
-cd /home/pi/meteor-pi/src/sql
+cd /home/pi/pi-gazing/src/sql
 ./rebuild.sh # Note that this will require you to enter your MySQL root password
 ```
 
@@ -171,11 +171,11 @@ sudo npm install less -g
 sudo npm install uglifyjs -g
 ```
 
-Now you need to you back to your Meteor Pi installation and run bower to install lots of Javascript libraries
+Now you need to you back to your Pi Gazing installation and run bower to install lots of Javascript libraries
 we depend on:
 
 ```
-cd meteor-pi/src/observatoryWebsite
+cd pi-gazing/src/observatoryWebsite
 bower install
 cd build
 python build.py
@@ -194,26 +194,26 @@ ln -s ../mods-available/ssl.load
 ln -s ../mods-available/socache_shmcb.load
 ```
 
-Install the following file as `/etc/apache2/sites-available/meteorpi-clean.local.conf`, replacing all references
-to `meteorpi-clean` whatever hostname you want your Meteor Pi web interface to respond to:
+Install the following file as `/etc/apache2/sites-available/pigazing-clean.local.conf`, replacing all references
+to `pigazing-clean` whatever hostname you want your Pi Gazing web interface to respond to:
 
 ```
 <VirtualHost *:80>
-        ServerName meteorpi-clean.local
+        ServerName pigazing-clean.local
         RewriteEngine on
         ReWriteCond %{SERVER_PORT} !^443$
         RewriteRule ^/(.*) https://%{HTTP_HOST}/$1 [NC,R,L]
 </VirtualHost>
 <VirtualHost *:443>
-        DocumentRoot /home/pi/meteor-pi/src/observatoryWebsite/dist
-        ServerName meteorpi-clean.local
+        DocumentRoot /home/pi/pi-gazing/src/observatoryWebsite/dist
+        ServerName pigazing-clean.local
         SSLEngine On
-        SSLCertificateFile    /home/pi/meteor-pi/www/meteorpi_cert.pem
-        SSLCertificateKeyFile /home/pi/meteor-pi/www/meteorpi_cert.key
+        SSLCertificateFile    /home/pi/pi-gazing/www/pigazing_cert.pem
+        SSLCertificateKeyFile /home/pi/pi-gazing/www/pigazing_cert.key
         WSGIPassAuthorization On
         WSGIDaemonProcess meteorapplication user=www-data group=www-data threads=5
-        WSGIScriptAlias /api /home/pi/meteor-pi/www/meteorapplication.wsgi
-        <Directory /home/pi/meteor-pi>
+        WSGIScriptAlias /api /home/pi/pi-gazing/www/meteorapplication.wsgi
+        <Directory /home/pi/pi-gazing>
                 WSGIProcessGroup meteorapplication
                 WSGIApplicationGroup %{GLOBAL}
                 Require all granted
@@ -231,8 +231,8 @@ We're not worried about verifying who we are: we just want to encrypt our networ
 
 ```bash
 sudo pi
-cd /home/pi/meteor-pi/www
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout meteorpi_cert.key -out meteorpi_cert.pem
+cd /home/pi/pi-gazing/www
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout pigazing_cert.key -out pigazing_cert.pem
 ```
 
 You'll be asked a series of questions such as your two-letter country code and organisation name. These aren't terribly important and you can make up whatever answers you like.
@@ -245,20 +245,20 @@ However, since this isn't your bank, you can proceed past this warning. Usually,
 
 ```bash
 sudo su
-a2ensite meteorpi-clean.local.conf
+a2ensite pigazing-clean.local.conf
 service apache2 restart
 ```
 
 #### Configure your installation
 
-You now need to provide some details about your Meteor Pi installation.
+You now need to provide some details about your Pi Gazing installation.
 
-The file `/home/pi/meteor-pi/installation_info.py` contains a list of settings
+The file `/home/pi/pi-gazing/installation_info.py` contains a list of settings
 which describe your set up. It is important that you go through and set all of
 these. More information about these settings can be found
 [here](Software-configuration).
 
-If you plan to use this Meteor Pi installation to make observations, you **must** configure your
+If you plan to use this Pi Gazing installation to make observations, you **must** configure your
 installation's latitude and longitude, your installation's name and unique ID,
 the model of camera and lens that you are using. More details about this can be
 found on our [software configuration](Software-configuration) page.
@@ -275,7 +275,7 @@ Once you have correctly configured your `installation-info.py` file, you may nee
 If you plan to make observations with this installation, you need to run the script
 
 ```bash
-/home/dcf21/camsci/meteor-pi/src/cmdLineAdmin/updateObservatoryStatus.py
+/home/dcf21/camsci/pi-gazing/src/cmdLineAdmin/updateObservatoryStatus.py
 ```
 
 You will be asked a series of questions allowing you to manually enter the latitude, longitude, lens name, etc. If these are correctly set in your `installation-info.py` file, you can simply press enter each time to accept the defaults.
@@ -285,7 +285,7 @@ You will be asked a series of questions allowing you to manually enter the latit
 You will probably want to create user logins for the observatory's web interface:
 
 ```bash
-/home/dcf21/camsci/meteor-pi/src/cmdLineAdmin/updateUser.py
+/home/dcf21/camsci/pi-gazing/src/cmdLineAdmin/updateUser.py
 ```
 
 You should leave the `roles` option as its default value of `user voter obstory_admin import` to give the account you create full administrative privileges. Run the script multiple times to create multiple logins. Note that you can create more account later through the web interface if required.
@@ -295,7 +295,7 @@ You should leave the `roles` option as its default value of `user voter obstory_
 If you want this system to export observations to an external server, you need to have added your log in details to the remote server to the file `installation_info.py` (see our [software configuration](Software-configuration) page). Then, run the script:
 
 ```bash
-/home/dcf21/camsci/meteor-pi/src/cmdLineAdmin/defaultExports.py
+/home/dcf21/camsci/pi-gazing/src/cmdLineAdmin/defaultExports.py
 ```
 
 This will configure your camera to upload all events and images to the remote server. If you don't run this, the installation will not upload its data to any external location.

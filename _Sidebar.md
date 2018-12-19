@@ -1,14 +1,14 @@
-[Introduction to Meteor Pi](Home)
+[Introduction to Pi Gazing](Home)
 
-Meteor Pi overview
+Pi Gazing overview
 
-* [The Meteor Pi hardware platform](Hardware-platform)
+* [The Pi Gazing hardware platform](Hardware-platform)
 
-* [The Meteor Pi software platform](Software-platform)
+* [The Pi Gazing software platform](Software-platform)
 
-* [How Meteor Pi stores observations](Database-overview)
+* [How Pi Gazing stores observations](Database-overview)
 
-Building your own Meteor Pi camera
+Building your own Pi Gazing camera
 
 * [Instructions](Building-a-camera)
 
@@ -26,11 +26,11 @@ Camera software setup
 
 * [Setting up an observation repository](Repository-setup)
 
-Structure of the Meteor Pi software
+Structure of the Pi Gazing software
 
 * [Code overview](Code-structure)
 
-* [Meteor Pi's image processing](Image-processing)
+* [Pi Gazing's image processing](Image-processing)
 
 * [[List of metadata fields]]
 

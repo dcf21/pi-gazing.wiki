@@ -1,6 +1,6 @@
-# Building your own Meteor Pi camera
+# Building your own Pi Gazing camera
 
-This page outlines the steps required to set up a Meteor Pi camera.
+This page outlines the steps required to set up a Pi Gazing camera.
 
 * First you need to buy all the bits in our [bill of materials](Bill-of-materials).
 
@@ -29,4 +29,4 @@ you may suffer extremely noisy pictures.
 camera. Alternatively, you may want to look at all the scripts that are called by this process and run then
 manually yourself.
 
-* Assuming everything has worked, you should now have a working Meteor Pi camera!
+* Assuming everything has worked, you should now have a working Pi Gazing camera!

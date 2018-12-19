@@ -1,6 +1,6 @@
-# The Meteor Pi hardware platform
+# The Pi Gazing hardware platform
 
-The cameras we use for Meteor Pi are similar to those used by amateur
+The cameras we use for Pi Gazing are similar to those used by amateur
 astronomers who specialise in taking videos of shooting stars.
 
 We feed the video footage into a Raspberry Pi 2 Model B, which analyses it in
@@ -9,9 +9,9 @@ large number of frames from the video camera), and is also motion sensitive. It
 records video clips of moving objects, together with a log of their recorded
 positions in the camera's field of view over time..
 
-The image below shows what a Meteor Pi camera installation might look like:
+The image below shows what a Pi Gazing camera installation might look like:
 
-![A Meteor Pi camera](images/IMG_20150316_160453.jpg)
+![A Pi Gazing camera](images/IMG_20150316_160453.jpg)
 
 The CCTV housing around the camera is essential to protect it from the
 elements. We typically use a Genie TPH4000 housing, which is a bit larger than
@@ -33,7 +33,7 @@ run the cable to the camera through a wall or window.
 
 Below is a block diagram of the electronic setup:
 
-![Meteor Pi hardware design](images/system_diagram.png)
+![Pi Gazing hardware design](images/system_diagram.png)
 
 The key elements are as follows:
 
@@ -64,7 +64,7 @@ annoyance, the dongles are completely indistinguishable until you plug them in,
 and very few online retailers specify what version they are selling. They
 probably don't know themselves. We've found that trial and error is the only
 way to find a dongle that works, but luckily as they're cheap compared to other
-parts of a Meteor Pi system, this is possible without breaking the bank.
+parts of a Pi Gazing system, this is possible without breaking the bank.
 
 You can find more information about the issue
 [here](http://raspberry-at-home.com/video-grabber-for-raspberry-pi/).
@@ -85,7 +85,7 @@ itself can only hold a few weeks of observations.
 
 ## Choice of camera
 
-The cameras used in Meteor Pi observatories need to meet certain criteria:
+The cameras used in Pi Gazing observatories need to meet certain criteria:
 
 * They need to have high frame rates, e.g. 25 frames per second.
 
@@ -124,7 +124,7 @@ internal noise-suppression which also suppresses faint stars.
 
 ## Choice of computer
 
-We designed Meteor Pi around a Raspberry Pi, because this is a low-cost
+We designed Pi Gazing around a Raspberry Pi, because this is a low-cost
 low-power computer that it is easy to fit into a small waterproof box for
 mounting outdoors. Because it runs off a 5V power supply, we didn't need to
 worry about running mains electricity outdoors, and because of its low cost, we
