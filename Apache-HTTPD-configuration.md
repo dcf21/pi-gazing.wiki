@@ -1,38 +1,44 @@
 # Installation on Apache2 HTTPD
 
-Install Apache, Mod_SSL, Mod_WSGI and Mod_Rewrite. Exact mechanism will depend on your OS.
+Install Apache, mod_ssl, mod_wsgi and mod_rewrite. Exact mechanism will depend
+on your OS.
 
-To run over HTTPS, which is essential as we use basic authorization headers which would otherwise result in passwords being transmitted in cleartext you'll need a certificate. Either do it properly and pay up for one, or generate a horrible self-signed certificate, placing the files in `/home/pigazing`:
+To run over HTTPS, which is essential as we use basic authorization headers
+which would otherwise result in passwords being transmitted in cleartext you'll
+need a certificate. Either do it properly and pay up for one, or generate a
+horrible self-signed certificate, placing the files in `/home/pigazing`:
 
 ```
-> openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout pigazing_cert.key -out pigazing_cert.pem
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout pigazing_cert.key -out pigazing_cert.pem
 ```
 
 ## Virtual Host Configuration
 
-Add the following file into `/etc/apache2/sites-available/` called `pigazing.dcford.org.uk.conf` (match to your actual host name). Once you've created it activate it using `sudo a2ensite pigazing.cambridgesciencecentre.org.conf`.
+Add the following file into `/etc/apache2/sites-available/` called
+`pigazing.local.conf` (change this filename to match to your actual host name).
+Once you've created it activate it using `sudo a2ensite pigazing.local.conf`.
 
 ````xml
 <VirtualHost *:80>
-        ServerName pigazing.dcford.org.uk
+        ServerName pigazing.local
         RewriteEngine on
         ReWriteCond %{SERVER_PORT} !^443$
         RewriteRule ^/(.*) https://%{HTTP_HOST}/$1 [NC,R,L]
 </VirtualHost>
 <VirtualHost *:443>
-        DocumentRoot /home/pigazing/git/pi-gazing/src/cameraWebsite/src
-        ServerName pigazing.dcford.org.uk
+        DocumentRoot /home/pi/pi-gazing/src/observatory_website/dist
+        ServerName pigazing.local
         SSLEngine On
-        SSLCertificateFile    /home/pigazing/pigazing_cert.pem
-        SSLCertificateKeyFile /home/pigazing/pigazing_cert.key
+        SSLCertificateFile    /home/pi/pi-gazing/src/observatory_website/flask_server/pigazing_cert.pem
+        SSLCertificateKeyFile /home/pi/pi-gazing/src/observatory_website/flask_server/pigazing_cert.key
         WSGIPassAuthorization On
-        WSGIDaemonProcess meteorapplication user=pigazing group=pigazing threads=5
-        WSGIScriptAlias /api /home/pigazing/meteorapplication.wsgi
-        <Directory /home/pigazing/www>
-                WSGIProcessGroup meteorapplication
+        WSGIDaemonProcess pigazingapplication user=www-data group=www-data threads=5
+        WSGIScriptAlias /api /home/pi/pi-gazing/src/observatory_website/flask_server/pigazing_application.wsgi
+        <Directory /home/pi/pi-gazing>
+                AllowOverride All
+                WSGIProcessGroup pigazingapplication
                 WSGIApplicationGroup %{GLOBAL}
-                Order deny,allow
-                Allow from all
+                Require all granted
         </Directory>
 </VirtualHost>
 ````
@@ -40,39 +46,63 @@ Add the following file into `/etc/apache2/sites-available/` called `pigazing.dcf
 Set up a virtual environment and install the Pi Gazing server code into it:
 
 ```
-> virtualenv /home/pigazing/meteor-env
-> source /home/pigazing/meteor-env/bin/active
-> pip install meteorpi_server
+virtualenv /home/pi/pi-gazing/virtualenv
+source /home/pi/pi-gazing/virtualenv/bin/active
+cd /home/pi/pi-gazing/src/pigazing_helpers
+python setup.py
 ```
 
-Configure the database (described elsewhere) and create the file store at `/home/meteorpi/meteorpi_files` - you might need to do this because, depending on the user running Apache, it may just ignore any requests to change user when accessing WSGI scripts. If you do, make the file directory writable for whatever user that is (could be WWWData etc).
+Configure the database (described elsewhere) and create the file store at
+`/home/pi/pi-gazing/datadir/`. You may need to make this directory writable for
+whatever user that is (e.g. `www-data`).
 
-## WSGI Application
+### WSGI Application
 
-Create a WSGI script to run the application, save it as `/home/meteorpi/meteorapplication.wsgi`:
+Create a WSGI script to run the application, save it as
+`/home/pi/pi-gazing/src/observatory_website/flask_server/pigazing_application.wsgi`:
 
 ````python
-activate_this = '/home/meteorpi/meteor-env/bin/activate_this.py'
+# pigazing_application.wsgi
+# Pi Gazing
+# Dominic Ford
+
+# Find path to this file
+from os import path
+www_path = path.split(path.abspath(__file__))[0]
+
+# Activate python virtual environment with all the packages we need
+activate_this = path.join(www_path,'../../../virtualenv/bin/activate_this.py')
 execfile(activate_this, dict(__file__=activate_this))
 
-from meteorpi_fdb import MeteorDatabase
-from meteorpi_server import MeteorApp, admin_api, importer_api, query_api
+import logging, sys
+logging.basicConfig(stream=sys.stderr)
+
+
+from pigazing_server import ObservationApp, admin_api, importer_api, query_api
 
 # Configure and create database and server objects
-db_path = 'localhost:/var/lib/firebird/2.5/data/meteorpi.fdb'
-file_store_path = '/home/meteorpi/meteorpi_files'
-db = MeteorDatabase(db_path=db_path, file_store_path=file_store_path)
-meteor_app = MeteorApp(db=db)
+file_store_path = '/home/pi/pi-gazing/datadir/db_filestore'
+binary_path = '/home/pi/pi-gazing/src/imageProjection/bin'
+pigazing_app = ObservationApp(file_store_path=file_store_path, binary_path=binary_path)
 
 # Add routes
-admin_api.add_routes(meteor_app=meteor_app)
-importer_api.add_routes(meteor_app=meteor_app)
-query_api.add_routes(meteor_app=meteor_app)
+admin_api.add_routes(pigazing_app=pigazing_app)
+importer_api.add_routes(pigazing_app=pigazing_app)
+query_api.add_routes(pigazing_app=pigazing_app)
 
 # Expose WSGI application as 'application'
-application = meteor_app.app
+application = pigazing_app.app
 ````
 
-Check out the Pi Gazing project from git to get the camera website, or build it locally. You'll need to install node and bower at least, then run `bower install` from within `src/cameraWebsite` to get the various dependencies and libraries. Edit `src/cameraWebsite/src/app/meteorpi-client.js` to set its base URL to `/api/` rather than `http://localhost:12345`. Ensure that the `src/cameraWebsite/src` is readable by whatever user is running the web server, and either move or link it to an appropriate place. You want this directory to be the wwwdir for your virtual host.
+Check out the Pi Gazing project from git to get the camera website, or build it
+locally. You'll need to install nodejs and bower at least, then run `bower
+install` from within `pi-gazing/src/camera_website` to get the various
+dependencies and libraries. Edit
+`pi-gazing/src/camera_website/src/app/meteorpi-client.js` to set its base URL
+to `/api/` rather than `http://localhost:12345`. Ensure that the
+`pi-gazing/src/camera_website/src` is readable by whatever user is running the
+web server, and either move or link it to an appropriate place. You want this
+directory to be the wwwdir for your virtual host.
 
-Once all this is done restart apache with `sudo apachectl restart` and hopefully everything should be running.
+Once all this is done restart apache with `sudo apachectl restart` and
+hopefully everything should be running.

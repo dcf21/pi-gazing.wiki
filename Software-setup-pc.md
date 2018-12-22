@@ -1,25 +1,29 @@
 # Setting up the Pi Gazing software on a Linux PC
 
-This page lists the steps we follow to set up the Pi Gazing software on a desktop PC or laptop.
+This page lists the steps we follow to set up the Pi Gazing software on a
+desktop PC or laptop.
 
 There are two reasons why you might want to do this:
 
-* You might be planning to plug your Pi Gazing camera into your PC, and use your PC to analyse the video stream (instead
-of a Raspberry Pi).
+* You might be planning to plug your Pi Gazing camera into your PC, and use
+  your PC to analyse the video stream (instead of a Raspberry Pi).
 
-* You might be planning to use your PC as a central repository for your observations. In this case, you will have a
-Raspberry Pi controlling your camera, but you will set this to upload its observations to your PC each day, where
-you will find the web interface is a lot more responsive.
+* You might be planning to use your PC as a central repository for your
+  observations. In this case, you will have a Raspberry Pi controlling your
+  camera, but you will set this to upload its observations to your PC each day,
+  where you will find the web interface is a lot more responsive.
 
 In both cases, the set up installations are very similar.
 
 #### Getting started
 
-The steps below assume that you are running Ubuntu 14.04 LTS. The steps will be almost identical on any other version
-of Ubuntu or Debian, though some package names will be slightly different.
+The steps below assume that you are running Ubuntu 18.04 LTS. The steps will be
+almost identical on any other version of Ubuntu or Debian, though some package
+names will be slightly different.
 
-We don't currently have instructions available for other Linux distributions, though you simply need to translate the
-names of Ubuntu packages into corresponding packages in your package manager.
+We don't currently have instructions available for other Linux distributions,
+though you simply need to translate the names of Ubuntu packages into
+corresponding packages in your package manager.
 
 #### Install required Ubuntu packages
 
@@ -30,8 +34,9 @@ sudo apt-get install mysql-server mysql-client libmysqlclient-dev
 
 #### Install all the dependencies of luvcview.
 
-First it is necessary to pull source packages into the apt database. If you have not already done this, edit the file
-`/etc/apt/sources.list` and uncommenting the final line, which starts `apt-src`.
+First it is necessary to pull source packages into the apt database. If you
+have not already done this, edit the file `/etc/apt/sources.list` and
+uncommenting the final line, which starts `apt-src`.
 
 Then:
 
@@ -42,24 +47,26 @@ sudo apt-get build-dep luvcview
 
 #### Configure gpsd
 
-If you plan to use a USB GPS dongle to set the latitude and longitude of your observations accurately, you need
-to make sure the GPS listener daemon is correctly configured.
-Open the file `/etc/default/gpsd`, and check that the the line which starts `DEVICES=` reads as follows:
+If you plan to use a USB GPS dongle to set the latitude and longitude of your
+observations accurately, you need to make sure the GPS listener daemon is
+correctly configured.  Open the file `/etc/default/gpsd`, and check that the
+the line which starts `DEVICES=` reads as follows:
 
 
 ```
 DEVICES="/dev/ttyUSB0"
 ```
 
-This is normally set up correctly on newer Ubuntu versions, but has been problematic in the past.
+This is normally set up correctly on newer Ubuntu versions, but has been
+problematic in the past.
 
-#### Pull an image of the Pi Gazing control software from github
+#### Pull an image of the Pi Gazing control software from GitHub
 
 ```bash
-git clone https://github.com/camsci/pi-gazing.git
+git clone https://github.com/dcf21/pi-gazing.git
 ```
 
-#### Build code, and make directories for data storgae
+#### Build code, and make directories for data storage
 
 ```bash
 cd pi-gazing
@@ -67,16 +74,17 @@ mkdir -p datadir/db_filestore
 mkdir -p datadir/thumbnails
 sudo chgrp www-data datadir/db_filestore
 sudo chgrp www-data datadir/thumbnails
-cd src/imageProjection
+cd src/image_projection
 ./prettymake
-cd ../observatoryControl/videoAnalysis
+cd ../observing
 ./prettymake
 ```
 
 #### Install astrometry.net from source
 
-Astrometry.net is used to automatically determine the direction in which the camera is pointing. Although it is
-packaged in the Ubuntu repository, I've found newer versions work substantially better than the older packaged
+Astrometry.net is used to automatically determine the direction in which the
+camera is pointing. Although it is packaged in the Ubuntu repository, I've
+found newer versions work substantially better than the older packaged
 versions.
 
 ```bash
@@ -100,28 +108,19 @@ wget http://broiler.astrometry.net/~dstn/4100/index-4119.fits
 
 #### Create a virtual python environment to run the camera control scripts in
 
-A virtual python environment allows us to install the python modules we need without interfering with your system-wide
-python installation. Some of the packages we need are not available in Ubuntu's own packaging system, so we need to
-install them using Python's installer, pip. You probably don't want this messing with your system-wide setup!
+A large fraction of the Pi Gazing control software is written in Python, and it
+depends on a number of software libraries which may not be available in your
+package manager. For this reason we strongly recommend that you set up a
+virtual python environment to install these packages in. This is quite easy to
+do:
 
 ```bash
 cd /home/pi/pi-gazing/
-virtualenv virtual-env
-source ./virtual-env/bin/activate
+./make_virtual_environment.sh
 ```
 
-Various python packages now need to be installed within the virtual environment. This may take 2-3 hours.
-
-```bash
-export LC_ALL=C
-pip install pyyaml MySQL-python numpy scipy pyfits pyopenssl ndg-httpsclient pyasn1 requests[security] pillow python-dateutil flask bcrypt
-cd /home/pi/pi-gazing/src/pythonModules/meteorpi_model
-python setup.py install
-cd ../meteorpi_db
-python setup.py install
-cd ../meteorpi_server
-python setup.py install
-```
+Various python packages will be installed within the virtual environment. This
+may take 2-3 hours.
 
 Note that once this is done, you need to run Pi Gazing scripts in your virtual
 environment. In most cases, they are already executable, and the first line
@@ -129,53 +128,52 @@ tells your shell to use your virtual python environment. This means that you
 should run them like this:
 
 ```bash
-./myPythonScript.py
+./my_python_script.py
 ```
 
 and not like this:
 
 ```bash
-python myPythonScript.py
+python3 my_python_script.py
 ```
 
-unless you have run the activation script `virtual-env/bin/activate` beforehand. If that isn't possible, the following incantation also usually works:
+unless you have run the activation script `virtualenv/bin/activate` beforehand.
+If that isn't possible, the following incantation also usually works:
 
 ```bash
-/home/pi/pi-gazing/virtual-env/bin/python myPythonScript.py
+/home/pi/pi-gazing/virtualenv/bin/python3 my_python_script.py
 ```
 
 #### Set up the MySQL database
 
 ```bash
-cd /home/pi/pi-gazing/src/sql
-./rebuild.sh # Note that this will require you to enter your MySQL root password
+cd /home/pi/pi-gazing/src/initialisation/clear_database.sh
+./rebuild.sh  # Note that this will require you to enter your MySQL root password
 ```
 
 #### Set up nodejs (required by web interface)
 
-Unfortunately nodejs is quite bleeding edge as software goes, and the packaged version in Ubuntu is very old. So it
-needs to be compiled from source. That said, it's very easy to do!
+Unfortunately nodejs is quite bleeding edge as software goes, and the packaged
+version in Ubuntu is very old. So it needs to be compiled from source.
 
 ```bash
 cd
-wget https://nodejs.org/dist/v4.2.6/node-v4.2.6.tar.gz
-tar xvfz node-v4.2.6.tar.gz
-cd node-v4.2.6
+wget https://nodejs.org/dist/v10.14.2/node-v10.14.2.tar.gz
+tar xvfz node-v10.14.2.tar.gz
+cd node-v10.14.2.tar.gz
 ./configure
 make
 sudo make install
 sudo npm update
 sudo npm install npm -g
-sudo npm install bower -g
-sudo npm install less -g
-sudo npm install uglifyjs -g
+sudo npm install -g bower uglify-js less less-plugin-clean-css
 ```
 
-Now you need to you back to your Pi Gazing installation and run bower to install lots of Javascript libraries
-we depend on:
+Now you need to you back to your Pi Gazing installation and run bower to
+install lots of Javascript libraries we depend on:
 
 ```
-cd pi-gazing/src/observatoryWebsite
+cd pi-gazing/src/observatory_website
 bower install
 cd build
 python build.py
@@ -194,8 +192,10 @@ ln -s ../mods-available/ssl.load
 ln -s ../mods-available/socache_shmcb.load
 ```
 
-Install the following file as `/etc/apache2/sites-available/pigazing-clean.local.conf`, replacing all references
-to `pigazing-clean` whatever hostname you want your Pi Gazing web interface to respond to:
+Install the following file as
+`/etc/apache2/sites-available/pigazing-clean.local.conf`, replacing all
+references to `pigazing-clean` whatever hostname you want your Pi Gazing web
+interface to respond to:
 
 ```
 <VirtualHost *:80>
@@ -205,16 +205,17 @@ to `pigazing-clean` whatever hostname you want your Pi Gazing web interface to r
         RewriteRule ^/(.*) https://%{HTTP_HOST}/$1 [NC,R,L]
 </VirtualHost>
 <VirtualHost *:443>
-        DocumentRoot /home/pi/pi-gazing/src/observatoryWebsite/dist
+        DocumentRoot /home/pi/pi-gazing/src/observatory_website/dist
         ServerName pigazing-clean.local
         SSLEngine On
-        SSLCertificateFile    /home/pi/pi-gazing/www/pigazing_cert.pem
-        SSLCertificateKeyFile /home/pi/pi-gazing/www/pigazing_cert.key
+        SSLCertificateFile    /home/pi/pi-gazing/src/observatory_website/flask_server/pigazing_cert.pem
+        SSLCertificateKeyFile /home/pi/pi-gazing/src/observatory_website/flask_server/pigazing_cert.key
         WSGIPassAuthorization On
-        WSGIDaemonProcess meteorapplication user=www-data group=www-data threads=5
-        WSGIScriptAlias /api /home/pi/pi-gazing/www/meteorapplication.wsgi
+        WSGIDaemonProcess pigazingapplication user=www-data group=www-data threads=5
+        WSGIScriptAlias /api /home/pi/pi-gazing/src/observatory_website/flask_server/pigazing_application.wsgi
         <Directory /home/pi/pi-gazing>
-                WSGIProcessGroup meteorapplication
+                AllowOverride All
+                WSGIProcessGroup pigazingapplication
                 WSGIApplicationGroup %{GLOBAL}
                 Require all granted
         </Directory>
@@ -223,23 +224,44 @@ to `pigazing-clean` whatever hostname you want your Pi Gazing web interface to r
 
 ### Create an HTTPS certificate
 
-We require that the web interface be accessed over secure HTTP rather than normal HTTP. This is good practice, because you'll set up usernames and passwords which will be used to log into the web interface and import observations and/or change settings. It would be a bad idea to transmit these credentials over an unencrypted connection.
+We require that the web interface be accessed over secure HTTP rather than
+normal HTTP. This is good practice, because you'll set up usernames and
+passwords which will be used to log into the web interface and import
+observations and/or change settings. It would be a bad idea to transmit these
+credentials over an unencrypted connection.
 
-However, secure HTTP requires a certificate, and buying one of these costs money that you probably don't want to (or need to) spend. HTTPS certificates normally serve two purposes: to encrypt web traffic, and to verify that a site is run by the organisation it claims to be run by. The reason certificates cost money is because issuing them involves doing background checks, so that if you claim to be running a site for ABC Bank, you actually are acting on behalf of that bank.
+However, secure HTTP requires a certificate, and buying one of these costs
+money that you probably don't want to (or need to) spend. HTTPS certificates
+normally serve two purposes: to encrypt web traffic, and to verify that a site
+is run by the organisation it claims to be run by. The reason certificates cost
+money is because issuing them involves doing background checks, so that if you
+claim to be running a site for ABC Bank, you actually are acting on behalf of
+that bank.
 
-We're not worried about verifying who we are: we just want to encrypt our network traffic. This being so, you can create your own https key pair for the web interface as follows:
+We're not worried about verifying who we are: we just want to encrypt our
+network traffic. This being so, you can create your own https key pair for the
+web interface as follows:
 
 ```bash
 sudo pi
-cd /home/pi/pi-gazing/www
+cd /home/pi/pi-gazing/src/observatory_website/flask_server
 openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout pigazing_cert.key -out pigazing_cert.pem
 ```
 
-You'll be asked a series of questions such as your two-letter country code and organisation name. These aren't terribly important and you can make up whatever answers you like.
+You'll be asked a series of questions such as your two-letter country code and
+organisation name. These aren't terribly important and you can make up whatever
+answers you like.
 
-When you point a web browser at the web interface, you should expect to receive a dire warning that the site uses a certificate that isn't trusted. This alarm is a valid: you created the certificate yourself, and it's not created by some trustworthy organisation who did background checks to make sure you are who you say you are. If this was your bank website, you wouldn't want to proceed any further, because you wouldn't know who was running that website.
+When you point a web browser at the web interface, you should expect to receive
+a dire warning that the site uses a certificate that isn't trusted. This alarm
+is a valid: you created the certificate yourself, and it's not created by some
+trustworthy organisation who did background checks to make sure you are who you
+say you are. If this was your bank website, you wouldn't want to proceed any
+further, because you wouldn't know who was running that website.
 
-However, since this isn't your bank, you can proceed past this warning. Usually, filed under "Advanced options" there's a button to add a security exception and allow the browser to accept your dodgy home-made certificate.
+However, since this isn't your bank, you can proceed past this warning.
+Usually, filed under "Advanced options" there's a button to add a security
+exception and allow the browser to accept your dodgy home-made certificate.
 
 ### Enable the website
 
@@ -253,49 +275,65 @@ service apache2 restart
 
 You now need to provide some details about your Pi Gazing installation.
 
-The file `/home/pi/pi-gazing/installation_info.py` contains a list of settings
-which describe your set up. It is important that you go through and set all of
-these. More information about these settings can be found
+The file `pi-gazing/configuration/installation_settings.conf` contains a list
+of settings which describe your set up. It is important that you go through and
+set all of these. More information about these settings can be found
 [here](Software-configuration).
 
-If you plan to use this Pi Gazing installation to make observations, you **must** configure your
-installation's latitude and longitude, your installation's name and unique ID,
-the model of camera and lens that you are using. More details about this can be
-found on our [software configuration](Software-configuration) page.
+If you plan to use this Pi Gazing installation to make observations, you
+**must** configure your installation's latitude and longitude, your
+installation's name and unique ID, the model of camera and lens that you are
+using. More details about this can be found on our [software
+configuration](Software-configuration) page.
 
-If you are only planning to use this installation as a repository, you can leave these settings unconfigured. You may
-still want to set your repository to export observations to an external server.
+If you are only planning to use this installation as a repository, you can
+leave these settings unconfigured. You may still want to set your repository to
+export observations to an external server.
 
 #### Additional set up
 
-Once you have correctly configured your `installation-info.py` file, you may need to run a couple of scripts to propagate this into the database.
+Once you have correctly configured your `installation_settings.conf` file, you
+may need to run a couple of scripts to propagate this into the database.
 
 1. Add your observatory's details to the database
 
-If you plan to make observations with this installation, you need to run the script
+	If you plan to make observations with this installation, you need to run the
+script
 
 ```bash
-/home/dcf21/camsci/pi-gazing/src/cmdLineAdmin/updateObservatoryStatus.py
+pi-gazing/src/cmd_line_admin/update_observatory_status.py
 ```
 
-You will be asked a series of questions allowing you to manually enter the latitude, longitude, lens name, etc. If these are correctly set in your `installation-info.py` file, you can simply press enter each time to accept the defaults.
+	You will be asked a series of questions allowing you to manually enter the
+latitude, longitude, lens name, etc. If these are correctly set in your
+`installation-info.py` file, you can simply press enter each time to accept the
+defaults.
 
 2. Set up a web interface user account
 
-You will probably want to create user logins for the observatory's web interface:
+	You will probably want to create user logins for the observatory's web
+interface:
 
 ```bash
-/home/dcf21/camsci/pi-gazing/src/cmdLineAdmin/updateUser.py
+pi-gazing/src/cmd_line_admin/update_user.py
 ```
 
-You should leave the `roles` option as its default value of `user voter obstory_admin import` to give the account you create full administrative privileges. Run the script multiple times to create multiple logins. Note that you can create more account later through the web interface if required.
+	You should leave the `roles` option as its default value of `user voter
+obstory_admin import` to give the account you create full administrative
+privileges. Run the script multiple times to create multiple logins. Note that
+you can create more account later through the web interface if required.
 
 3. Configure your observatory to upload its data to an external server
 
-If you want this system to export observations to an external server, you need to have added your log in details to the remote server to the file `installation_info.py` (see our [software configuration](Software-configuration) page). Then, run the script:
+	If you want this system to export observations to an external server, you
+need to have added your log in details to the remote server to the file
+`installation_info.py` (see our [software
+configuration](Software-configuration) page). Then, run the script:
 
 ```bash
-/home/dcf21/camsci/pi-gazing/src/cmdLineAdmin/defaultExports.py
+pi-gazing/src/initialisation/default_exports.py
 ```
 
-This will configure your camera to upload all events and images to the remote server. If you don't run this, the installation will not upload its data to any external location.
+	This will configure your camera to upload all events and images to the
+remote server. If you don't run this, the installation will not upload its data
+to any external location.

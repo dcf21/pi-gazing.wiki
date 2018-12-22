@@ -20,7 +20,7 @@ patterns present in the images, because they are too distorted.
 The first step is to capture a calibration image. The simplest way to do this
 is to run your camera for a few days with no lens correction set up. You can do
 this by generating a profile for your lens in the file
-`/src/sensorProperties/lenses.xml` with the three Barrel distortion settings
+`/src/camera_properties/lenses.xml` with the three Barrel distortion settings
 all set to zero (which corresponds to no correction).
 
 Once you've got some data from a clear night, you can use the images recorded
@@ -34,13 +34,13 @@ least 30 stars in the picture, spread widely across the field of view.
 
 ### Using a calibration image
 
-Copy the file into the directory `pi-gazing/src/lensCalibration`. You then need
+Copy the file into the directory `pi-gazing/src/lens_calibration`. You then need
 to create a JSON data file, where you will manually enter a list of stars which
 are in the image. Use the demo file,
 `20151218062000_Bury-St-Edmunds_frame_BS1_LC1.json` as a template.
 
 The first two lines are the filename of the image file (which you just placed
-in the `lensCalibration` directory, and its database ID. You can get the
+in the `lens_calibration` directory, and its database ID. You can get the
 database ID from the web interface page you downloaded the image from, which
 should be of the form
 
@@ -78,10 +78,10 @@ easier with two monitors, or two computers, side-by-side.
 
 ### Running the calibration software
 
-Now run the python script `calibrateLens.py` as follows:
+Now run the python script `calibrate_lens.py` as follows:
 
 ```
-./calibrateLens.py myDataFile.json
+./calibrate_lens.py myDataFile.json
 ```
 
 After a few moments, you should receive information about the best fit model of
@@ -90,7 +90,7 @@ stars in the listed positions.
 
 In the list of best fit parameters, you will find three Barrel-distortion
 parameters, A, B and C. If you are happy with the fit, you should copy these
-into your lens profile in `/src/sensorProperties/lenses.xml`.
+into your lens profile in `/src/camera_properties/lenses.xml`.
 
 Below this, you'll see a list of each of the stars you measured. It will tell
 you where you said that star was, versus where the best-fit model predicts that

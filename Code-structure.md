@@ -1,109 +1,136 @@
 # The structure of the Pi Gazing software
 
-This pages gives an overview of the structure of the code on this GitHub repository. It is intended for those who
-would like to understand how the software works in more detail.
+This pages gives an overview of the structure of the code on this GitHub
+repository. It is intended for those who would like to understand how the
+software works in more detail.
 
 The code is in the `src` directory of this repository.
 
-## The `sql` directory
+## The `initialisation` directory
 
-This contains the MySQL schema used to store Pi Gazing observations. You need to run `rebuild.sh` before using the
-Pi Gazing software to set up the local database, create the user account that the software uses, etc.
+This contains the database schema used to store Pi Gazing observations.
 
-## The `cmdLineReports` directory
+The script `deploy_raspberry_pi.py` is used to go through the complete process
+of setting up a Pi Gazing installation on a Raspberry Pi (assuming you have
+already followed the [installation instructions](Software-setup-rpi).  It
+performs tasks including setting up the local database, creating the user
+account that the software uses, etc.
 
-These scripts are not used in the normal operation of a Pi Gazing camera, but provide command line reports of the
-contents of the database. For example, you can call up a list of images recorded in the last 24 hours, or view them
-using the quick image viewer (qiv).
+If you wish to clear out your database of observations, you can run
+`clear_database.sh` to do so.
 
-## The `cmdLineAdmin` directory
+## The `cmd_line_reports` directory
 
-These scripts are not used in the normal operation of a Pi Gazing camera, but are used for configuration purposes.
-For example, `deployPi.py` is used to go through the complete process of setting up a Pi Gazing installation on a
- Raspberry Pi (assuming you have already followed the [installation instructions](Software-setup-rpi).
+These scripts are not used in the normal operation of a Pi Gazing camera, but
+provide command line reports of the contents of the database. For example, you
+can call up a list of images recorded in the last 24 hours, or view them using
+the quick image viewer (qiv).
 
-`updateObservatoryStatus.py` is used to set up or reconfigure an observatory profile in the database, which details
-the model of camera and lens being used by that observatory. It also sets up the default latitude and longitude
-of the observatory, which is assumed whenever GPS data is not available.
+## The `cmd_line_admin` directory
 
-`updateUser.py` is used to set up user accounts which are used to log into the Meteor Pi web interface. They are
-also used to authentication when a remote Meteor Pi system attempts to upload observations into the database.
+These scripts are not used in the normal operation of a Pi Gazing camera, but
+are used for configuration purposes.
 
-`updateRegions.py` is used to define a clipping mask used by the motion sensor. The motion sensor ignores any moving
-objects that lie outside the clipping region, which can be useful if foreground objects fall within the camera's
-field of view. The clipping region should be defined as a series of polygons.
 
-## The `observatoryControl` directory
+`update_observatory_status.py` is used to set up or reconfigure an observatory
+profile in the database, which details the model of camera and lens being used
+by that observatory. It also sets up the default latitude and longitude of the
+observatory, which is assumed whenever GPS data is not available.
 
-This directory contains the scripts which manage the day-to-day running of a Meteor Pi camera. The main entry point
-for these script is `observe.sh`, which simultaneously launches the scripts `main.py` and `loadMonitor.py`. The
-former actually manages to camera's observing cycle, which the other updates LEDs using the Raspberry Pi's GPIO
-interface to provide a visual indication of whether the camera is working.
+`update_user.py` is used to set up user accounts which are used to log into the
+Meteor Pi web interface. They are also used to authentication when a remote
+Meteor Pi system attempts to upload observations into the database.
 
-## The `diagnostics` directory
+`update_regions.py` is used to define a clipping mask used by the motion
+sensor. The motion sensor ignores any moving objects that lie outside the
+clipping region, which can be useful if foreground objects fall within the
+camera's field of view. The clipping region should be defined as a series of
+polygons.
 
-The scripts in here are used for manually controlling a Meteor Pi camera during commissioning. You can flip the relay
-to turn the camera on or off, and you can call up a live view of what the camera is seeing using mplayer. You can
-take a long-exposure still photograph using `snapshot.sh` to check the noise level on long exposures.
+## The `observatory_control` directory
 
-## The `observatoryWebsite` directory
+This directory contains the scripts which manage the day-to-day running of a
+Meteor Pi camera. The main entry point for these script is `observe.sh`, which
+simultaneously launches the scripts `main.py` and `load_monitor.py`.
 
-This contains the web interface to MeteorPi, implemented in PHP and Javascript. You can use this to browse the images
-your camera has taken.
+The former actually manages to camera's observing cycle, which the other
+updates LEDs using the Raspberry Pi's GPIO interface to provide a visual
+indication of whether the camera is working.
 
-You need to run `build/build.py` to compile the contents of the `php` subdirectory into a `dist` directory, which
-you should then serve using a web server such as Apache.
+## The `hardware_diagnostics` directory
 
-Your webserver also needs to be configured to serve the Meteor Pi AJAX API via the web address
-`http://your.webserver.com/api`. This AJAX API is provided by the Python module meteorpi_server (see below).
+The scripts in here are used for manually controlling a Meteor Pi camera during
+commissioning. You can flip the relay to turn the camera on or off, and you can
+call up a live view of what the camera is seeing using mplayer. You can take a
+long-exposure still photograph using `snapshot.sh` to check the noise level on
+long exposures.
 
-## The `pythonModules` directory
+## The `observatory_website` directory
 
-This contains three core python modules which need to be installed for the Meteor Pi software to work.
+This contains the web interface to MeteorPi, implemented in PHP and Javascript.
+You can use this to browse the images your camera has taken.
 
-`meteorpi_model` contains a series of classes which represent Meteor Pi objects, e.g. observatories, observations
-and file records.
+You need to run `build/build.py` to compile the contents of the `php`
+subdirectory into a `dist` directory, which you should then serve using a web
+server such as Apache.
 
-`meteorpi_db` provides helper functions for interfacing Python code with the Meteor Pi database. These include
-looking up records from the database, and returning them as Python objects. Or taking Python objects, and
-registering them in the database.
+Your web server also needs to be configured to serve the Pi Gazing AJAX API via
+the web address `https://your.webserver.com/api`. This API is provided by the
+Python module `pigazing_helpers.obsarchive.obsarchive_server` (see below).
 
-`meteorpi_server` provides an AJAX API to the Meteor Pi database via Flask.
+## The `pigazing_helpers` directory
 
-`meteorpi_client` provides a light-weight Python interface library for looking up observations on a remote server.
-It is not used by the Meteor Pi server, but is the module that you might use on a remote machine to write python
-code to automatically query a Meteor Pi server.
+This contains a python module which contains the core classes and subroutines
+needed for the Pi Gazing software to work.
 
-## The `sensorProperties` directory
+`pigazing_helpers.obsarchive.obsarchive_model` contains a series of classes
+which represent Meteor Pi objects, e.g. observatories, observations and file
+records.
 
-This contains a pair of XML files which detail the properties of all of the camera models (i.e. sensors) and lenses
-in use. This includes, for example, the size of the frame in pixels, and the barrel distortion that each lens
-produces.
+`pigazing_helpers.obsarchive.obsarchive_db` provides helper functions for
+interfacing Python code with the Meteor Pi database. These include looking up
+records from the database, and returning them as Python objects. Or taking
+Python objects, and registering them in the database.
 
-If you decide to use a lens other than one of the ones already defined, you need to create new entries in these
-XML files. When you set up your observatory with `cmdLineAdmin/updateObservatoryStatus.py` you need to ensure
-the lens and sensor name match entries in these XML files.
+`pigazing_helpers.obsarchive.obsarchive_server` provides an AJAX API to the
+Meteor Pi database via Flask.
 
-Some of the parameters -- e.g. the Barrel distortion parameters -- may be initially unknown. In this case, set them
-to zero.
+`pigazing_helpers.obsarchive.obsarchive_client` provides a light-weight Python
+interface library for looking up observations on a remote server.  It is not
+used by the Meteor Pi server, but is the module that you might use on a remote
+machine to write python code to automatically query a Meteor Pi server.
 
-## The `lensCalibration` directory
+## The `camera_properties` directory
 
-This contains tools for calculating the barrel distortion present in lenses. Many cheap wide-angle lenses of the kind
-used in Meteor Pi installations have very bad distortions. This means that the cameras may not be able to work out
-what direction they are pointing in, because star patterns become unrecognisable.
+This contains a pair of XML files which detail the properties of all of the
+camera models and lenses in use. This includes, for example, the size of the
+frame in pixels, and the barrel distortion that each lens produces.
 
-This can be corrected for be setting the parameters `barrel_a`, `barrel_b` and `barrel_c` which correct for
-barrel distortion. However, these first need to be determined for your lens.
+If you decide to use a lens other than one of the ones already defined, you
+need to create new entries in these XML files. When you set up your observatory
+with `cmd_line_admin/update_observatory_status.py` you need to ensure the lens
+and sensor name match entries in these XML files.
 
-The tool `calibrateLens.py` does this, taking an image file and a list of the pixel positions of stars that you have
-identified. You should aim to identify at least 20 stars, broadly spread across the image, to ensure an accurate fit.
+Some of the parameters -- e.g. the Barrel distortion parameters -- may be
+initially unknown. In this case, set them to zero.
 
-## The `imageProjection` directory
+## The `lens_calibration` directory
 
-This contains a collection of utilities for manipulating black-and-white PNG files.
+This contains tools for calculating the barrel distortion present in lenses.
+Many cheap wide-angle lenses of the kind used in Meteor Pi installations have
+very bad distortions. This means that the cameras may not be able to work out
+what direction they are pointing in, because star patterns become
+unrecognisable.
 
-## The `migration` directory
+This can be corrected for be setting the parameters `barrel_a`, `barrel_b` and
+`barrel_c` which correct for barrel distortion. However, these first need to be
+determined for your lens.
 
-This contains scripts used to migrate data from V1 software (which used to use Firebird DB) to V2 (which uses
-MySQL). You are very unlikely to need to use it.
+The tool `calibrate-lens.py` does this, taking an image file and a list of the
+pixel positions of stars that you have identified. You should aim to identify
+at least 20 stars, broadly spread across the image, to ensure an accurate fit.
+
+## The `image_projection` directory
+
+This contains a collection of utilities for manipulating black-and-white PNG
+files.

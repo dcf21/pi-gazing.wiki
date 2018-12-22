@@ -4,10 +4,10 @@ This page describes how each Pi Gazing observatory analyses the video it receive
 these details in order to use the software, but they are likely to be of interest if you plan to start tweaking
 the software.
 
-Analogue CCTV cameras such as the Watec 902H2 Ultimate that we use produce video frames at a rate of 25 per second.
+Analogue CCTV cameras such as the Watec 902H2 Ultimate that we use produce a stream of video frames at a rate of 25 per second.
 This is converted into a webcam-like device by a USB dongle -- the Easycap digitiser.
 
-The Pi Gazing software needs to analyse this video stream in real time, and on a Raspberry Pi this means the processing
+The Pi Gazing software needs to analyse this video stream in real time, and on a Raspberry Pi this means that processing
 time is extremely tight. Whereas most of the Pi Gazing control software is written in Python, the video analysis is
 written in optimised C code.
 
@@ -16,16 +16,16 @@ written in optimised C code.
 Each Pi Gazing camera produces two streams of observations. It takes long-exposure 30-second exposures once every
 30 seconds. It is also motion sensitive, and records a video clip whenever a moving object is seen.
 
-The motion sensor needs to be extremely selective in what it triggers on. Thoughout the night, stars twinkle, clouds
-move, and other patterns of light recur many times. If the camera triggered on all of these events it would be very hard
+The motion sensor needs to be extremely selective about what it triggers on. Throughout the night, stars twinkle, clouds
+move, and other patterns of light recur many times. If the camera triggered on all of these events, it would be very hard
 to pick out the good events from the junk.
 
 Such distracting sources commonly include:
 
 * Stars twinkling. Stars, especially near the horizon, tend to brighten and
-* fade due to heat haze in the Earth's atmosphere.
+fade due to heat haze in the Earth's atmosphere.
 
-* House lights. When the neighbour goes to the toilet at 3am, his bathroom
+* House lights. When a neighbour visits the bathroom at 3am, their bathroom
 light may well illuminate houses and trees in the field of view.
 
 * Car headlights. Like house lights, these reflect off buildings and trees, and
@@ -61,7 +61,7 @@ image is then compared against the stack produced a few iterations previously
 (set by the variable `STACK_COMPARISON_INTERVAL`). A search is then made for
 pixels which satisfy the following criteria:
 
-* The pixel have brightened by several standard deviations between the
+* The pixel must have brightened by several standard deviations between the
 two stacks.
 
 * The pixel must be part of a reasonably compact bright splodge. It must be
@@ -89,7 +89,7 @@ Otherwise, the detection is taken to be of a new object.
 
 Objects remain in the registry until either (a) they have been there for 30
 seconds (we won't be able to make a video of the object unless we dump it now,
-as the rolling buffer's about to overwrite itself), or (b) it's not been
+as the rolling buffer is about to overwrite itself), or (b) it's not been
 sighted for 2 seconds.
 
 When an object is purged from the registry, it is discarded if it was only seen
@@ -102,7 +102,7 @@ the night. Presently these are taken once every 30 seconds, for 29 seconds.
 
 This is set up so that there is almost always a time lapse exposure in progress
 -- thus if users want to make star trial diagrams by stacking the images
-together they'll get continuous lines marking the path of each star, without
+together, they'll get continuous lines marking the path of each star, without
 gaps between the exposures.
 
 These still exposures of semantic type `pigazing:timelapse/lensCorr` are
