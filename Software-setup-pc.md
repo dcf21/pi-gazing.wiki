@@ -28,21 +28,8 @@ corresponding packages in your package manager.
 #### Install required Ubuntu packages
 
 ```bash
-sudo apt-get install gpsd gpsd-clients libjpeg-dev libpng-dev libgsl0-dev git qiv mplayer libavutil-dev libavcodec-dev libavformat-dev libx264-dev scons libcairo2-dev libcfitsio3-dev libnetpbm10-dev netpbm python-pyfits python-numpy python-scipy python-imaging python-dateutil python-pip swig libav-tools python-setuptools python-virtualenv apache2 libapache2-mod-wsgi python-tornado python-flask build-essential libpcre++-dev libboost-dev libboost-program-options-dev libboost-thread-dev libboost-filesystem-dev libblas-dev liblapack-dev libblas3gf liblapack3gf gfortran libffi-dev libssl-dev imagemagick gphoto2 libbz2-dev php-db php5-mysql php-pear libapache2-mod-php5
-sudo apt-get install mysql-server mysql-client libmysqlclient-dev
-```
-
-#### Install all the dependencies of luvcview.
-
-First it is necessary to pull source packages into the apt database. If you
-have not already done this, edit the file `/etc/apt/sources.list` and
-uncommenting the final line, which starts `apt-src`.
-
-Then:
-
-```bash
-sudo apt-get update
-sudo apt-get build-dep luvcview
+sudo apt-get install openssh-server vim screen avahi-daemon
+sudo apt-get install gpsd gpsd-clients libjpeg-dev libpng-dev libgsl-dev git qiv mplayer libv4l-dev libavutil-dev libavcodec-dev libavformat-dev libx264-dev scons libcairo2-dev libcfitsio-dev libnetpbm10-dev netpbm python3-dev python3-astropy python3-numpy python3-scipy python3-pil python3-dateutil python3-pip swig ffmpeg python3-setuptools python3-virtualenv apache2 libapache2-mod-wsgi python3-tornado python3-flask build-essential libpcre++-dev libboost-dev libboost-program-options-dev libboost-thread-dev libboost-filesystem-dev libblas-dev liblapack-dev gfortran libffi-dev libssl-dev imagemagick gphoto2 libbz2-dev php-db php-mysql php-pear libapache2-mod-php mysql-server mysql-client libmysqlclient-dev software-properties-common cmake astrometry.net astrometry-data-tycho2 python-virtualenv python-pip python-dev libxml2-dev libxslt-dev
 ```
 
 #### Configure gpsd
@@ -78,32 +65,6 @@ cd src/image_projection
 ./prettymake
 cd ../observing
 ./prettymake
-```
-
-#### Install astrometry.net from source
-
-Astrometry.net is used to automatically determine the direction in which the
-camera is pointing. Although it is packaged in the Ubuntu repository, I've
-found newer versions work substantially better than the older packaged
-versions.
-
-```bash
-cd
-wget http://astrometry.net/downloads/astrometry.net-0.67.tar.gz
-tar xfz astrometry.net-0.67.tar.gz
-cd astrometry.net-0.67
-make
-make py
-make extra
-sudo make install
-cd /usr/local/astrometry/data
-wget http://broiler.astrometry.net/~dstn/4100/index-4113.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4114.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4115.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4116.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4117.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4118.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4119.fits
 ```
 
 #### Create a virtual python environment to run the camera control scripts in
@@ -159,7 +120,7 @@ version in Ubuntu is very old. So it needs to be compiled from source.
 ```bash
 cd
 wget https://nodejs.org/dist/v10.14.2/node-v10.14.2.tar.gz
-tar xvfz node-v10.14.2.tar.gz
+tar xvfz node-v10.14.2
 cd node-v10.14.2.tar.gz
 ./configure
 make

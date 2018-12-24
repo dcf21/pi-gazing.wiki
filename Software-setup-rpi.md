@@ -21,25 +21,24 @@ The steps below including building a number of pieces of software from source,
 and although this is simply a case of pasting commands into a terminal, it can
 take 4-6 hours to complete.
 
-We start from the latest version of Raspbian, which is available as a 4GB SD
+We start from the latest version of Ubuntu, which is available as a 4GB SD
 card image.  You can copy it onto an SD card as follows, being careful to
 replace `/dev/sdg` with the Linux device corresponding to your SD card (getting
 this wrong may corrupt your hard disk!). More information is available on the
 Raspberry Pi website.
 
-For example, to download the 2015 November release of Raspbian (the latest one
-we've tested), you would type:
+First you need to set up a Ubuntu SSO account, as described here:
+https://www.ubuntu.com/download/iot/raspberry-pi-2-3
 
 ```bash
-wget http://downloads.raspberrypi.org/raspbian_latest -O 2015-11-21-raspbian-jessie.zip
-unzip 2015-11-21-raspbian-jessie.zip
-sudo dd bs=4M if=2015-11-21-raspbian-jessie.img of=/dev/sdg
+wget http://cdimage.ubuntu.com/ubuntu-core/18/stable/current/ubuntu-core-18-armhf+raspi3.img.xz
+xzcat ubuntu-core-18-armhf+raspi3.img.xz | sudo dd of=/dev/sdg bs=32M
 sudo sync
 ```
 
 Just under 6GB of space is needed to install all the additional extra software
 which is needed, so the first thing I do is to plug the SD card into a Linux
-machine and use `gparted` to expand the Raspbian partition to 6GB. I don't make
+machine and use `gparted` to expand the Ubuntu partition to 6GB. I don't make
 it any larger than this (at this stage), because it's easier to duplicate onto
 other SD cards via `dd` if it's relatively small.
 
@@ -48,23 +47,10 @@ partition to fill the whole SD card at this stage.
 
 Boot a Raspberry Pi 3 Model B+ using your new operating system image.
 
-#### Setting the Pi not to boot into a graphical environment
+#### Setting the Pi
 
-By default, Raspbian Jessie boots into a graphical environment. You want it to
-only boot into a textual environment, because the Pi doesn't have adequate
-resources to run both graphical terminal and the Pi Gazing software.
-
-Open a terminal window and enter:
-
-```bash
-sudo raspi-config
-```
-
-Select option 3 (boot options) and select option B1 to boot into a text
-terminal. Then close raspi-config.
-
-You don't need to reboot at this stage; you can continue configuring the Pi in
-your graphical terminal window.
+Insert the SD card into your Raspberry Pi, and connect a keyboard and monitor. Boot the Raspberry Pi
+and follow the configuration process.
 
 #### Set the user and root passwords
 
@@ -80,8 +66,6 @@ passwd # Set root password
 sudo apt-get update
 sudo apt-get dist-upgrade
 sudo apt-get install openssh-server vim screen avahi-daemon
-sudo insserv avahi-daemon
-sudo /etc/init.d/avahi-daemon restart
 ```
 
 #### Set up network interface to Pi
@@ -123,24 +107,27 @@ on the same network via the address `meteorpi-clean.local` or similar. This may
 make it easier to continue with the following steps while working on other
 things.
 
-#### Install required raspbian packages
+#### Install required Ubuntu packages
 
 ```bash
-sudo apt-get install gpsd gpsd-clients libjpeg-dev libpng-dev libgsl0-dev git qiv mplayer libavutil-dev libavcodec-dev libavformat-dev libx264-dev scons libcairo2-dev libcfitsio3-dev libnetpbm10-dev netpbm python-pyfits python-numpy python-scipy python-imaging python-dateutil python-pip swig libav-tools python-setuptools python-virtualenv apache2 libapache2-mod-wsgi python-tornado python-flask build-essential libpcre++-dev libboost-dev libboost-program-options-dev libboost-thread-dev libboost-filesystem-dev libblas-dev liblapack-dev libblas3gf liblapack3gf gfortran libffi-dev libssl-dev imagemagick gphoto2 libbz2-dev php-db php5-mysql php-pear libapache2-mod-php5
-sudo apt-get install mysql-server mysql-client libmysqlclient-dev
+sudo su
+apt-get install gpsd gpsd-clients libjpeg-dev libpng-dev libgsl-dev git qiv mplayer libv4l-dev libavutil-dev libavcodec-dev libavformat-dev libx264-dev scons libcairo2-dev libcfitsio-dev libnetpbm10-dev netpbm python3-dev python3-astropy python3-numpy python3-scipy python3-pil python3-dateutil python3-pip swig ffmpeg python3-setuptools python3-virtualenv apache2 libapache2-mod-wsgi python3-tornado python3-flask build-essential libpcre++-dev libboost-dev libboost-program-options-dev libboost-thread-dev libboost-filesystem-dev libblas-dev liblapack-dev gfortran libffi-dev libssl-dev imagemagick gphoto2 libbz2-dev php-db php-mysql php-pear libapache2-mod-php mysql-server mysql-client libmysqlclient-dev software-properties-common cmake astrometry.net astrometry-data-tycho2 python-virtualenv python-pip python-dev libxml2-dev libxslt-dev 
+
+# We need to Raspberry Pi GPU header files, which aren't shipped in Ubuntu. So let's compile the drivers from source
+cd
+git clone https://github.com/raspberrypi/userland.git
+cd userland
+./buildme
 ```
 
-#### Install all the dependencies of luvcview.
+#### Fix the locale
 
-First it is necessary to pull source packages into the apt database. Do this by
-editing the file `/etc/apt/sources.list` and uncommenting the final line, which
-starts `apt-src`.
-
-Then:
+Ubuntu 18.04 seems to ship with locale settings missing, so it's best to fix them...
 
 ```bash
-sudo apt-get update
-sudo apt-get build-dep luvcview
+sudo su
+export LANGUAGE=en_GB.UTF-8; export LANG=en_GB.UTF-8; export LC_ALL=en_GB.UTF-8; locale-gen en_GB.UTF-8
+dpkg-reconfigure locales
 ```
 
 #### Configure gpsd
@@ -178,49 +165,6 @@ cd src/image_projection
 ./prettymake
 cd ../observing
 ./prettymake
-```
-
-#### Set up rpi watchdog
-
-Raspberry Pis are sometimes not very stable. This step sets up a watchdog timer
-to reboot the Pi if the Linux kernel stops running. In practice this doesn't
-actually seem very effective, but there's no reason not to have the watchdog
-turned on...
-
-```bash
-echo "bcm2708_wdog" | sudo tee -a /etc/modules
-sudo apt-get install watchdog
-sudo update-rc.d watchdog defaults
-```
-Then edit the file `/etc/watchdog.conf` as root, and uncomment these lines:
-
-```
-#max-load-1             = 24
-#watchdog-device        = /dev/watchdog
-```
-
-#### Install astrometry.net from source
-
-Astrometry.net is used to automatically determine the direction in which the
-camera is pointing.
-
-```bash
-cd
-wget http://astrometry.net/downloads/astrometry.net-0.67.tar.gz
-tar xfz astrometry.net-0.67.tar.gz
-cd astrometry.net-0.67
-make
-make py
-make extra
-sudo make install
-cd /usr/local/astrometry/data
-wget http://broiler.astrometry.net/~dstn/4100/index-4113.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4114.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4115.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4116.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4117.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4118.fits
-wget http://broiler.astrometry.net/~dstn/4100/index-4119.fits
 ```
 
 #### Create a virtual python environment to run the camera control scripts in
@@ -277,7 +221,7 @@ version in Ubuntu is very old. So it needs to be compiled from source.
 cd
 wget https://nodejs.org/dist/v10.14.2/node-v10.14.2.tar.gz
 tar xvfz node-v10.14.2.tar.gz
-cd node-v10.14.2.tar.gz
+cd node-v10.14.2
 ./configure
 make
 sudo make install
