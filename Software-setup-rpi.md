@@ -111,7 +111,7 @@ things.
 
 ```bash
 sudo su
-apt-get install gpsd gpsd-clients libjpeg-dev libpng-dev libgsl-dev git qiv mplayer libv4l-dev libavutil-dev libavcodec-dev libavformat-dev libx264-dev scons libcairo2-dev libcfitsio-dev libnetpbm10-dev netpbm python3-dev python3-astropy python3-numpy python3-scipy python3-pil python3-dateutil python3-pip swig ffmpeg python3-setuptools python3-virtualenv apache2 libapache2-mod-wsgi python3-tornado python3-flask build-essential libpcre++-dev libboost-dev libboost-program-options-dev libboost-thread-dev libboost-filesystem-dev libblas-dev liblapack-dev gfortran libffi-dev libssl-dev imagemagick gphoto2 libbz2-dev php-db php-mysql php-pear libapache2-mod-php mysql-server mysql-client libmysqlclient-dev software-properties-common cmake astrometry.net astrometry-data-tycho2 python-virtualenv python-pip python-dev libxml2-dev libxslt-dev 
+apt-get install gpsd gpsd-clients libjpeg-dev libpng-dev libgsl-dev git qiv mplayer libv4l-dev libavutil-dev libavcodec-dev libavformat-dev libx264-dev scons libcairo2-dev libcfitsio-dev libnetpbm10-dev netpbm python3-dev python3-astropy python3-numpy python3-scipy python3-pil python3-dateutil python3-pip swig ffmpeg python3-setuptools python3-virtualenv apache2 libapache2-mod-wsgi-py3 python3-tornado python3-flask build-essential libpcre++-dev libboost-dev libboost-program-options-dev libboost-thread-dev libboost-filesystem-dev libblas-dev liblapack-dev gfortran libffi-dev libssl-dev imagemagick gphoto2 libbz2-dev php-db php-mysql php-pear libapache2-mod-php mysql-server mysql-client libmysqlclient-dev software-properties-common cmake astrometry.net astrometry-data-tycho2 python-virtualenv python-pip python-dev libxml2-dev libxslt-dev certbot 
 
 # We need to Raspberry Pi GPU header files, which aren't shipped in Ubuntu. So let's compile the drivers from source
 cd
@@ -242,6 +242,8 @@ python build.py
 
 #### Set up the web interface
 
+This involves setting up Apache to serve the web interface:
+
 ```bash
 sudo su
 cd /etc/apache2/mods-enabled/
@@ -266,11 +268,11 @@ references to `meteorpi-clean` with the chosen hostname of your raspberry pi:
         DocumentRoot /home/pi/pi-gazing/src/observatory_website/dist
         ServerName pigazing-clean.local
         SSLEngine On
-        SSLCertificateFile    /home/pi/pi-gazing/src/observatory_website/flask_server/pigazing_cert.pem
-        SSLCertificateKeyFile /home/pi/pi-gazing/src/observatory_website/flask_server/pigazing_cert.key
+        SSLCertificateFile    /home/pi/pi-gazing/src/observatory_website/web_api/pigazing_cert.pem
+        SSLCertificateKeyFile /home/pi/pi-gazing/src/observatory_website/web_api/pigazing_cert.key
         WSGIPassAuthorization On
-        WSGIDaemonProcess pigazingapplication user=www-data group=www-data threads=5
-        WSGIScriptAlias /api /home/pi/pi-gazing/src/observatory_website/flask_server/pigazing_application.wsgi
+        WSGIDaemonProcess pigazingapplication user=www-data group=www-data threads=5 python-home=/home/pi/pi-gazing/virtualenv
+        WSGIScriptAlias /api /home/pi/pi-gazing/src/observatory_website/web_api/pigazing_application.wsgi
         <Directory /home/pi/pi-gazing>
                 AllowOverride All
                 WSGIProcessGroup pigazingapplication
@@ -280,6 +282,9 @@ references to `meteorpi-clean` with the chosen hostname of your raspberry pi:
 </VirtualHost>
 ```
 
+You may also need to change the path `/home/pi/pi-gazing/` to point to
+wherever you have installed the Pi Gazing software.
+
 ### Create an HTTPS certificate
 
 We require that the web interface be accessed over secure HTTP rather than
@@ -288,22 +293,19 @@ passwords which will be used to log into the web interface and import
 observations and/or change settings. It would be a bad idea to transmit these
 credentials over an unencrypted connection.
 
-However, secure HTTP requires a certificate, and buying one of these costs
-money that you probably don't want to (or need to) spend. HTTPS certificates
-normally serve two purposes: to encrypt web traffic, and to verify that a site
-is run by the organisation it claims to be run by. The reason certificates cost
-money is because issuing them involves doing background checks, so that if you
-claim to be running a site for ABC Bank, you actually are acting on behalf of
-that bank.
+However, secure HTTP requires a certificate. To obtain one for free, you have
+two options. If your Pi Gazing installation has a hostname which is globally
+visible across the internet, you can use LetsEncrypt to obtain a free and
+trusted certificate. The tool `certbot` is an easy way to do this.
 
-We're not worried about verifying who we are: we just want to encrypt our
-network traffic. This being so, you can create your own https key pair for the
-web interface as follows:
+If your Pi Gazing installation is only visible on your local network, then you
+cannot use a certificate signed by LetsEncrypt. Instead, you can create a
+self-signed certificate as follows:
 
 ```bash
 sudo pi
-cd /home/pi/pi-gazing/src/observatory_website/flask_server
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout meteorpi_cert.key -out meteorpi_cert.pem
+cd /home/pi/pi-gazing/src/observatory_website/web_api
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout pigazing_cert.key -out pigazing_cert.pem
 ```
 
 You'll be asked a series of questions such as your two-letter country code and
@@ -311,11 +313,9 @@ organisation name. These aren't terribly important and you can make up whatever
 answers you like.
 
 When you point a web browser at the web interface, you should expect to receive
-a dire warning that the site uses a certificate that isn't trusted. This alarm
-is a valid: you created the certificate yourself, and it's not created by some
-trustworthy organisation who did background checks to make sure you are who you
-say you are. If this was your bank website, you wouldn't want to proceed any
-further, because you wouldn't know who was running that website.
+a warning that the site uses a certificate that isn't trusted. This alarm is a
+valid: you created the certificate yourself, and it's not created by some
+trustworthy organisation who checked that you are who you say you are. 
 
 However, since this isn't your bank, you can proceed past this warning.
 Usually, filed under "Advanced options" there's a button to add a security
