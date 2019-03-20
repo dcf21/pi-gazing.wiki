@@ -36,11 +36,11 @@ xzcat ubuntu-core-18-armhf+raspi3.img.xz | sudo dd of=/dev/sdg bs=32M
 sudo sync
 ```
 
-Just under 6GB of space is needed to install all the additional extra software
+Just under 8 GB of space is needed to install all the additional extra software
 which is needed, so the first thing I do is to plug the SD card into a Linux
-machine and use `gparted` to expand the Ubuntu partition to 6GB. I don't make
-it any larger than this (at this stage), because it's easier to duplicate onto
-other SD cards via `dd` if it's relatively small.
+machine and use `gparted` to expand the Ubuntu partition to 8000 MB. I don't
+make it any larger than this (at this stage), because it's easier to duplicate
+onto other SD cards via `dd` if it's relatively small.
 
 If you don't plan to duplicate this software image, you can expand the
 partition to fill the whole SD card at this stage.
