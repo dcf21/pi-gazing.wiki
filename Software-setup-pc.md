@@ -25,31 +25,13 @@ We don't currently have instructions available for other Linux distributions,
 though you simply need to translate the names of Ubuntu packages into
 corresponding packages in your package manager.
 
-#### Install required Ubuntu packages
+#### Fetch the Pi Gazing source code
 
 ```bash
-sudo apt-get install openssh-server vim screen avahi-daemon
-sudo apt-get install gpsd gpsd-clients libjpeg-dev libpng-dev libgsl-dev git qiv mplayer libv4l-dev libavutil-dev libavcodec-dev libavformat-dev libx264-dev scons libcairo2-dev libcfitsio-dev libnetpbm10-dev netpbm python3-dev python3-astropy python3-numpy python3-scipy python3-pil python3-dateutil python3-pip swig ffmpeg python3-setuptools python3-virtualenv apache2 libapache2-mod-wsgi-py3 python3-tornado python3-flask build-essential libpcre++-dev libboost-dev libboost-program-options-dev libboost-thread-dev libboost-filesystem-dev libblas-dev liblapack-dev gfortran libffi-dev libssl-dev imagemagick gphoto2 libbz2-dev php-db php-mysql php-pear libapache2-mod-php mysql-server mysql-client libmysqlclient-dev software-properties-common cmake astrometry.net astrometry-data-tycho2 python-virtualenv python-pip python-dev libxml2-dev libxslt-dev certbot
-```
+sudo apt-get -y install git
 
-#### Configure gpsd
+# Pull an image of the Pi Gazing control software from GitHub
 
-If you plan to use a USB GPS dongle to set the latitude and longitude of your
-observations accurately, you need to make sure the GPS listener daemon is
-correctly configured.  Open the file `/etc/default/gpsd`, and check that the
-the line which starts `DEVICES=` reads as follows:
-
-
-```
-DEVICES="/dev/ttyUSB0"
-```
-
-This is normally set up correctly on newer Ubuntu versions, but has been
-problematic in the past.
-
-#### Pull an image of the Pi Gazing control software from GitHub
-
-```bash
 git clone https://github.com/dcf21/pi-gazing.git
 ```
 
@@ -57,178 +39,7 @@ git clone https://github.com/dcf21/pi-gazing.git
 
 ```bash
 cd pi-gazing
-mkdir -p datadir/db_filestore
-mkdir -p datadir/thumbnails
-sudo chgrp www-data datadir/db_filestore
-sudo chgrp www-data datadir/thumbnails
-cd src/image_projection
-./prettymake
-cd ../observing
-./prettymake
-```
-
-#### Create a virtual python environment to run the camera control scripts in
-
-A large fraction of the Pi Gazing control software is written in Python, and it
-depends on a number of software libraries which may not be available in your
-package manager. For this reason we strongly recommend that you set up a
-virtual python environment to install these packages in. This is quite easy to
-do:
-
-```bash
-cd /home/pi/pi-gazing/
-./make_virtual_environment.sh
-```
-
-Various python packages will be installed within the virtual environment. This
-may take 2-3 hours.
-
-Note that once this is done, you need to run Pi Gazing scripts in your virtual
-environment. In most cases, they are already executable, and the first line
-tells your shell to use your virtual python environment. This means that you
-should run them like this:
-
-```bash
-./my_python_script.py
-```
-
-and not like this:
-
-```bash
-python3 my_python_script.py
-```
-
-unless you have run the activation script `virtualenv/bin/activate` beforehand.
-If that isn't possible, the following incantation also usually works:
-
-```bash
-/home/pi/pi-gazing/virtualenv/bin/python3 my_python_script.py
-```
-
-#### Set up the MySQL database
-
-```bash
-cd /home/pi/pi-gazing/src/initialisation/clear_database.sh
-./rebuild.sh  # Note that this will require you to enter your MySQL root password
-```
-
-#### Set up nodejs (required by web interface)
-
-Unfortunately nodejs is quite bleeding edge as software goes, and the packaged
-version in Ubuntu is very old. So it needs to be compiled from source.
-
-```bash
-cd
-wget https://nodejs.org/dist/v10.14.2/node-v10.14.2.tar.gz
-tar xvfz node-v10.14.2
-cd node-v10.14.2.tar.gz
-./configure
-make
-sudo make install
-sudo npm update
-sudo npm install npm -g
-sudo npm install -g bower uglify-js less less-plugin-clean-css
-```
-
-Now you need to you back to your Pi Gazing installation and run bower to
-install lots of Javascript libraries we depend on:
-
-```
-cd pi-gazing/src/observatory_website
-bower install
-cd build
-python build.py
-```
-
-#### Set up web interface
-
-This involves setting up Apache to serve the web interface:
-
-```bash
-sudo su
-cd /etc/apache2/mods-enabled/
-ln -s ../mods-available/rewrite.load
-ln -s ../mods-available/ssl.conf
-ln -s ../mods-available/ssl.load
-ln -s ../mods-available/socache_shmcb.load
-```
-
-Install the following file as
-`/etc/apache2/sites-available/pigazing-clean.local.conf`, replacing all
-references to `pigazing-clean` whatever hostname you want your Pi Gazing web
-interface to respond to:
-
-```
-<VirtualHost *:80>
-        ServerName pigazing-clean.local
-        RewriteEngine on
-        ReWriteCond %{SERVER_PORT} !^443$
-        RewriteRule ^/(.*) https://%{HTTP_HOST}/$1 [NC,R,L]
-</VirtualHost>
-<VirtualHost *:443>
-        DocumentRoot /home/pi/pi-gazing/src/observatory_website/dist
-        ServerName pigazing-clean.local
-        SSLEngine On
-        SSLCertificateFile    /home/pi/pi-gazing/src/observatory_website/web_api/pigazing_cert.pem
-        SSLCertificateKeyFile /home/pi/pi-gazing/src/observatory_website/web_api/pigazing_cert.key
-        WSGIPassAuthorization On
-        WSGIDaemonProcess pigazingapplication user=www-data group=www-data threads=5 python-home=/home/pi/pi-gazing/virtualenv
-        WSGIScriptAlias /api /home/pi/pi-gazing/src/observatory_website/web_api/pigazing_application.wsgi
-        <Directory /home/pi/pi-gazing>
-                AllowOverride All
-                WSGIProcessGroup pigazingapplication
-                WSGIApplicationGroup %{GLOBAL}
-                Require all granted
-        </Directory>
-</VirtualHost>
-```
-
-You may also need to change the path `/home/pi/pi-gazing/` to point to
-wherever you have installed the Pi Gazing software.
-
-### Create an HTTPS certificate
-
-We require that the web interface be accessed over secure HTTP rather than
-normal HTTP. This is good practice, because you'll set up usernames and
-passwords which will be used to log into the web interface and import
-observations and/or change settings. It would be a bad idea to transmit these
-credentials over an unencrypted connection.
-
-However, secure HTTP requires a certificate. To obtain one for free, you have
-two options. If your Pi Gazing installation has a hostname which is globally
-visible across the internet, you can use LetsEncrypt to obtain a free and
-trusted certificate. The tool `certbot` is an easy way to do this. 
-
-If your Pi Gazing installation is only visible on your local network, then you
-cannot use a certificate signed by LetsEncrypt. Instead, you can create a
-self-signed certificate as follows:
-
-```bash
-sudo pi
-cd /home/pi/pi-gazing/src/observatory_website/web_api
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout pigazing_cert.key -out pigazing_cert.pem
-```
-
-You'll be asked a series of questions such as your two-letter country code and
-organisation name. These aren't terribly important and you can make up whatever
-answers you like.
-
-When you point a web browser at the web interface, you should expect to receive
-a warning that the site uses a certificate that isn't trusted. This alarm is a
-valid: you created the certificate yourself, and it's not created by some
-trustworthy organisation who checked that you are who you say you are.
-
-However, since this isn't your bank, you can proceed past this warning.
-Usually, filed under "Advanced options" there's a button to add a security
-exception and allow the browser to accept your dodgy home-made certificate.
-
-
-### Enable the website
-
-```bash
-sudo su
-a2ensite pigazing-clean.local.conf
-service apache2 restart
+./install.sh
 ```
 
 #### Configure your installation
