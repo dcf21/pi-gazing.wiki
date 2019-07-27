@@ -17,39 +17,42 @@ In both cases, the set up installations are very similar.
 
 #### Getting started
 
-The steps below assume that you are running Ubuntu 18.04 LTS. The steps will be
-almost identical on any other version of Ubuntu or Debian, though some package
-names will be slightly different.
+The steps below assume that you are running Ubuntu 18.04 LTS. In this case, we
+have an automated script which installs all of the packages that you require.
+The steps will be almost identical on any other version of Ubuntu or Debian,
+though but package names will be slightly different. In this case, you will
+need to work through the script `install.sh`, manually running the commands,
+and making changes as required.
 
-We don't currently have instructions available for other Linux distributions,
-though you simply need to translate the names of Ubuntu packages into
-corresponding packages in your package manager.
+Since Pi Gazing requires the installation of a large number of software
+packages from the Ubuntu package repository, including setting up an Apache web
+server, you may want to consider running Pi Gazing on a virtual machine, for
+example using VirtualBox. This means that the installation process will not
+interfere with any software you already have installed.
 
 #### Fetch the Pi Gazing source code
 
+First, you need to install `git` in order to fetch the Pi Gazing source code:
+
 ```bash
 sudo apt-get -y install git
-
-# Pull an image of the Pi Gazing control software from GitHub
-
-git clone https://github.com/dcf21/pi-gazing.git
 ```
 
-#### Build code, and make directories for data storage
+You can then fetch the Pi Gazing source code as follows:
 
 ```bash
-cd pi-gazing
-./install.sh
+git clone https://github.com/dcf21/pi-gazing.git
 ```
 
 #### Configure your installation
 
-You now need to provide some details about your Pi Gazing installation.
+Before you start, you need to provide some details about your Pi Gazing
+installation.
 
-The file `pi-gazing/configuration/installation_settings.conf` contains a list
-of settings which describe your set up. It is important that you go through and
-set all of these. More information about these settings can be found
-[here](Software-configuration).
+The file `pi-gazing/configuration_local/installation_settings.conf` contains a
+list of settings which describe your set up. It is important that you go
+through and set all of these. More information about these settings can be
+found [here](Software-configuration).
 
 If you plan to use this Pi Gazing installation to make observations, you
 **must** configure your installation's latitude and longitude, your
@@ -61,50 +64,13 @@ If you are only planning to use this installation as a repository, you can
 leave these settings unconfigured. You may still want to set your repository to
 export observations to an external server.
 
-#### Additional set up
+#### Build the Pi Gazing code, and install dependent software
 
-Once you have correctly configured your `installation_settings.conf` file, you
-may need to run a couple of scripts to propagate this into the database.
-
-1. Add your observatory's details to the database
-
-	If you plan to make observations with this installation, you need to run the
-script
+You are now ready to build the Pi Gazing software. This step may take around 6
+hours on a Raspberry Pi, but typically takes more like 1-2 hours on a modern
+PC.
 
 ```bash
-pi-gazing/src/cmd_line_admin/update_observatory_status.py
-```
+cd pi-gazing
+./install.sh
 
-	You will be asked a series of questions allowing you to manually enter the
-latitude, longitude, lens name, etc. If these are correctly set in your
-`installation-info.py` file, you can simply press enter each time to accept the
-defaults.
-
-2. Set up a web interface user account
-
-	You will probably want to create user logins for the observatory's web
-interface:
-
-```bash
-pi-gazing/src/cmd_line_admin/update_user.py
-```
-
-	You should leave the `roles` option as its default value of `user voter
-obstory_admin import` to give the account you create full administrative
-privileges. Run the script multiple times to create multiple logins. Note that
-you can create more account later through the web interface if required.
-
-3. Configure your observatory to upload its data to an external server
-
-	If you want this system to export observations to an external server, you
-need to have added your log in details to the remote server to the file
-`installation_info.py` (see our [software
-configuration](Software-configuration) page). Then, run the script:
-
-```bash
-pi-gazing/src/initialisation/default_exports.py
-```
-
-	This will configure your camera to upload all events and images to the
-remote server. If you don't run this, the installation will not upload its data
-to any external location.

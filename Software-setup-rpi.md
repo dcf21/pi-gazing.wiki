@@ -7,6 +7,7 @@ Raspberry Pi.
 
 As described elsewhere on this Wiki, you may well want to set up the Pi Gazing
 software on a PC, even if you are using a Raspberry Pi to control your camera.
+
 To browse the data recorded by your camera, you will need to set up a web
 interface (described below). Given the limited CPU cycles available on a
 Raspberry Pi, you may find this runs very sluggishly if you use it while your
@@ -17,86 +18,79 @@ instructions](Software-setup-pc).
 
 #### Getting started
 
-The steps below including building a number of pieces of software from source,
-and although this is simply a case of pasting commands into a terminal, it can
-take 4-6 hours to complete.
+Installing Pi Gazing can take around 6 hours to complete, since it includes
+building a number of pieces of software from source.  This is scripted to
+happen automatically, so that you can leave the Pi unattended while the
+software installs.
 
-We start from the latest version of Ubuntu, which is available as a 4GB SD
-card image.  You can copy it onto an SD card as follows, being careful to
-replace `/dev/sdg` with the Linux device corresponding to your SD card (getting
-this wrong may corrupt your hard disk!). More information is available on the
+Start from the latest version of Ubuntu, which is available as a 4GB SD card
+image. You can copy it onto an SD card as follows, being careful to replace
+`/dev/sdg` with the Linux device corresponding to your SD card (getting this
+wrong may corrupt your hard disk!). More information is available on the
 Raspberry Pi website.
 
-First you need to set up a Ubuntu SSO account, as described here:
-https://www.ubuntu.com/download/iot/raspberry-pi-2-3
+To download the latest image of Ubuntu 18.04 from the Ubuntu website, see the
+instructions on this page: <https://ubuntu.com/download/iot/raspberry-pi-2-3>
 
 ```bash
-wget http://cdimage.ubuntu.com/ubuntu-core/18/stable/current/ubuntu-core-18-armhf+raspi3.img.xz
-xzcat ubuntu-core-18-armhf+raspi3.img.xz | sudo dd of=/dev/sdg bs=32M
+wget http://cdimage.ubuntu.com/releases/bionic/release/ubuntu-18.04.2-preinstalled-server-arm64+raspi3.img.xz
+xzcat ubuntu-18.04.2-preinstalled-server-arm64+raspi3.img.xz | sudo dd of=/dev/sdg bs=32M status=progress
 sudo sync
 ```
 
-Just under 8 GB of space is needed to install all the additional extra software
-which is needed, so the first thing I do is to plug the SD card into a Linux
-machine and use `gparted` to expand the Ubuntu partition to 8000 MB. I don't
-make it any larger than this (at this stage), because it's easier to duplicate
-onto other SD cards via `dd` if it's relatively small.
-
-If you don't plan to duplicate this software image, you can expand the
-partition to fill the whole SD card at this stage.
-
-Boot a Raspberry Pi 3 Model B+ using your new operating system image.
-
 #### Setting the Pi
 
-Insert the SD card into your Raspberry Pi, and connect a keyboard and monitor. Boot the Raspberry Pi
-and follow the configuration process.
+Insert the SD card into your Raspberry Pi, and connect a keyboard and monitor.
+Boot the Raspberry Pi.
 
-#### Set the user and root passwords
+When you are asked to log in, the default username and password are `ubuntu`
+and `ubuntu`.
 
-```bash
-passwd # Set user password
-sudo su
-passwd # Set root password
-```
+You will be asked to immediately set a new password for the `ubuntu` account,
+and then you will be presented with a Linux command prompt.
 
 #### Install packages required to make the Pi headless
 
 ```bash
-sudo apt-get update
-sudo apt-get dist-upgrade
-sudo apt-get install openssh-server vim screen avahi-daemon
+sudo apt-get install openssh-server vim screen
 ```
 
 #### Set up network interface to Pi
 
 Choose a hostname for your pi, e.g. `meteorpi-clean`.
 
-This should be set in `/etc/hostname` and on one of the lines corresponding to
-127.0.0.1 in `/etc/hosts`.
+You should edit the file `/etc/hostname` to contain this name. You should also add a line to the file `/etc/hosts` of the form:
+
+```bash
+127.0.0.1 meteorpi-clean
+```
 
 You now have two options. Either you can assign your Raspberry Pi a static IP
 address, or you can allow it to get its own address via DHCP.
 
 ##### Option 1: DHCP
 
-This should already be enabled by default. The file `/etc/network/interfaces`
-should contain the line:
-
-```
-iface eth0 inet dhcp
-```
+This should already be enabled by default, so you need to do nothing further.
 
 ##### Option 2: Static IP address
 
-Edit the file `/etc/network/interfaces` and insert the lines:
+Create a new file `/etc/netplan/01-netcfg.yaml.` and insert the lines:
 
 ```
-iface eth0 inet static
-address 192.168.1.62
-netmask 255.255.255.0
-gateway 192.168.1.1
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+     dhcp4: no
+     addresses: [192.168.1.222/24]
+     gateway4: 192.168.1.1
+     nameservers:
+       addresses: [8.8.8.8,8.8.4.4]
 ```
+
+Replace the IP address `192.168.1.222` with the static IP address you want to
+use, and the gateway address `192.168.1.1` with your gateway address.
 
 #### Reboot the Pi (optional)
 
@@ -107,379 +101,55 @@ on the same network via the address `meteorpi-clean.local` or similar. This may
 make it easier to continue with the following steps while working on other
 things.
 
-#### Install required Ubuntu packages
+#### Fetch the Pi Gazing source code
+
+First, you need to install `git` in order to fetch the Pi Gazing source code:
 
 ```bash
-sudo su
-apt-get install gpsd gpsd-clients libjpeg-dev libpng-dev libgsl-dev git qiv mplayer libv4l-dev libavutil-dev libavcodec-dev libavformat-dev libx264-dev scons libcairo2-dev libcfitsio-dev libnetpbm10-dev netpbm python3-dev python3-astropy python3-numpy python3-scipy python3-pil python3-dateutil python3-pip swig ffmpeg python3-setuptools python3-virtualenv apache2 libapache2-mod-wsgi-py3 python3-tornado python3-flask build-essential libpcre++-dev libboost-dev libboost-program-options-dev libboost-thread-dev libboost-filesystem-dev libblas-dev liblapack-dev gfortran libffi-dev libssl-dev imagemagick gphoto2 libbz2-dev php-db php-mysql php-pear libapache2-mod-php mysql-server mysql-client libmysqlclient-dev software-properties-common cmake astrometry.net astrometry-data-tycho2 python-virtualenv python-pip python-dev libxml2-dev libxslt-dev certbot 
-
-# We need to Raspberry Pi GPU header files, which aren't shipped in Ubuntu. So let's compile the drivers from source
-cd
-git clone https://github.com/raspberrypi/userland.git
-cd userland
-./buildme
+sudo apt-get -y install git
 ```
 
-#### Fix the locale
-
-Ubuntu 18.04 seems to ship with locale settings missing, so it's best to fix them...
+You can then fetch the Pi Gazing source code as follows:
 
 ```bash
-sudo su
-export LANGUAGE=en_GB.UTF-8; export LANG=en_GB.UTF-8; export LC_ALL=en_GB.UTF-8; locale-gen en_GB.UTF-8
-dpkg-reconfigure locales
-```
-
-#### Configure gpsd
-
-The GPS listener daemon needs to be configured to know where to find the GPS
-device it should get data from. Open the file `/etc/default/gpsd`, and change
-the line
-
-```
-DEVICES=""
-```
-
-to read
-
-```
-DEVICES="/dev/ttyUSB0"
-```
-
-#### Pull an image of the Pi Gazing control software from github
-
-```bash
-cd
 git clone https://github.com/dcf21/pi-gazing.git
 ```
 
-#### Build code, and make directories for data storage
+#### Configure your installation
+
+Before you start, you need to provide some details about your Pi Gazing
+installation.
+
+The file `pi-gazing/configuration_local/installation_settings.conf` contains a
+list of settings which describe your set up. It is important that you go
+through and set all of these. More information about these settings can be
+found [here](Software-configuration).
+
+If you plan to use this Pi Gazing installation to make observations, you
+**must** configure your installation's latitude and longitude, your
+installation's name and unique ID, the model of camera and lens that you are
+using. More details about this can be found on our [software
+configuration](Software-configuration) page.
+
+If you are only planning to use this installation as a repository, you can
+leave these settings unconfigured. You may still want to set your repository to
+export observations to an external server.
+
+#### Build the Pi Gazing code, and install dependent software
+
+You are now ready to build the Pi Gazing software. This step may take around 6
+hours on a Raspberry Pi.
 
 ```bash
 cd pi-gazing
-mkdir -p datadir/db_filestore
-mkdir -p datadir/thumbnails
-sudo chgrp www-data datadir/db_filestore
-sudo chgrp www-data datadir/thumbnails
-cd src/image_projection
-./prettymake
-cd ../observing
-./prettymake
+./install.sh
 ```
-
-#### Create a virtual python environment to run the camera control scripts in
-
-A large fraction of the Pi Gazing control software is written in Python, and it
-depends on a number of software libraries which may not be available in your
-package manager. For this reason we strongly recommend that you set up a
-virtual python environment to install these packages in. This is quite easy to
-do:
-
-```bash
-cd /home/pi/pi-gazing/
-./make_virtual_environment.sh
-```
-
-Various python packages will be installed within the virtual environment. This
-may take 2-3 hours.
-
-Note that once this is done, you need to run Pi Gazing scripts in your virtual
-environment. In most cases, they are already executable, and the first line
-tells your shell to use your virtual python environment. This means that you
-should run them like this:
-
-```bash
-./my_python_script.py
-```
-
-and not like this:
-
-```bash
-python3 my_python_script.py
-```
-
-unless you have run the activation script `virtualenv/bin/activate` beforehand.
-If that isn't possible, the following incantation also usually works:
-
-```bash
-/home/pi/pi-gazing/virtualenv/bin/python3 my_python_script.py
-```
-
-#### Set up the MySQL database
-
-```bash
-cd /home/pi/pi-gazing/src/initialisation/clear_database.sh
-./rebuild.sh  # Note that this will require you to enter your MySQL root password
-```
-
-#### Set up nodejs (required by web interface)
-
-Unfortunately nodejs is quite bleeding edge as software goes, and the packaged
-version in Ubuntu is very old. So it needs to be compiled from source.
-
-```bash
-cd
-wget https://nodejs.org/dist/v10.14.2/node-v10.14.2.tar.gz
-tar xvfz node-v10.14.2.tar.gz
-cd node-v10.14.2
-./configure
-make
-sudo make install
-sudo npm update
-sudo npm install npm -g
-sudo npm install -g bower uglify-js less less-plugin-clean-css
-```
-
-Now you need to you back to your Pi Gazing installation and run bower to
-install lots of Javascript libraries we depend on:
-
-```
-cd pi-gazing/src/observatory_website
-bower install
-cd build
-python build.py
-```
-
-#### Set up the web interface
-
-This involves setting up Apache to serve the web interface:
-
-```bash
-sudo su
-cd /etc/apache2/mods-enabled/
-ln -s ../mods-available/rewrite.load
-ln -s ../mods-available/ssl.conf
-ln -s ../mods-available/ssl.load
-ln -s ../mods-available/socache_shmcb.load
-```
-
-Install the following file as
-`/etc/apache2/sites-available/meteorpi-clean.local.conf`, replacing all
-references to `meteorpi-clean` with the chosen hostname of your raspberry pi:
-
-```
-<VirtualHost *:80>
-        ServerName pigazing-clean.local
-        RewriteEngine on
-        ReWriteCond %{SERVER_PORT} !^443$
-        RewriteRule ^/(.*) https://%{HTTP_HOST}/$1 [NC,R,L]
-</VirtualHost>
-<VirtualHost *:443>
-        DocumentRoot /home/pi/pi-gazing/src/observatory_website/dist
-        ServerName pigazing-clean.local
-        SSLEngine On
-        SSLCertificateFile    /home/pi/pi-gazing/src/observatory_website/web_api/pigazing_cert.pem
-        SSLCertificateKeyFile /home/pi/pi-gazing/src/observatory_website/web_api/pigazing_cert.key
-        WSGIPassAuthorization On
-        WSGIDaemonProcess pigazingapplication user=www-data group=www-data threads=5 python-home=/home/pi/pi-gazing/virtualenv
-        WSGIScriptAlias /api /home/pi/pi-gazing/src/observatory_website/web_api/pigazing_application.wsgi
-        <Directory /home/pi/pi-gazing>
-                AllowOverride All
-                WSGIProcessGroup pigazingapplication
-                WSGIApplicationGroup %{GLOBAL}
-                Require all granted
-        </Directory>
-</VirtualHost>
-```
-
-You may also need to change the path `/home/pi/pi-gazing/` to point to
-wherever you have installed the Pi Gazing software.
-
-### Create an HTTPS certificate
-
-We require that the web interface be accessed over secure HTTP rather than
-normal HTTP. This is good practice, because you'll set up usernames and
-passwords which will be used to log into the web interface and import
-observations and/or change settings. It would be a bad idea to transmit these
-credentials over an unencrypted connection.
-
-However, secure HTTP requires a certificate. To obtain one for free, you have
-two options. If your Pi Gazing installation has a hostname which is globally
-visible across the internet, you can use LetsEncrypt to obtain a free and
-trusted certificate. The tool `certbot` is an easy way to do this.
-
-If your Pi Gazing installation is only visible on your local network, then you
-cannot use a certificate signed by LetsEncrypt. Instead, you can create a
-self-signed certificate as follows:
-
-```bash
-sudo pi
-cd /home/pi/pi-gazing/src/observatory_website/web_api
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout pigazing_cert.key -out pigazing_cert.pem
-```
-
-You'll be asked a series of questions such as your two-letter country code and
-organisation name. These aren't terribly important and you can make up whatever
-answers you like.
-
-When you point a web browser at the web interface, you should expect to receive
-a warning that the site uses a certificate that isn't trusted. This alarm is a
-valid: you created the certificate yourself, and it's not created by some
-trustworthy organisation who checked that you are who you say you are. 
-
-However, since this isn't your bank, you can proceed past this warning.
-Usually, filed under "Advanced options" there's a button to add a security
-exception and allow the browser to accept your dodgy home-made certificate.
-
-### Enable the website
-
-```bash
-sudo su
-a2ensite meteorpi-clean.local.conf
-service apache2 restart
-```
-
-### Duplicating SD cards (optional)
-
-If you wish to make multiple SD cards for multiple cameras, this is a good
-point to stop setting the Pi up and duplicate the SD card. You will want to
-perform the remaining set-up tasks separately for each camera.
-
-First, shut the Pi down, and REMOVE THE POWER SUPPLY. If you remove the SD card
-from a Pi while it is powered up, you may destroy the SD card.
-
-Unplug the SD card, and plug it into a PC. You can take an image of the SD
-card's contents using the `dd` command:
-
-```bash
-dd if=/dev/sdg bs=4M count=1600 of=meteorpi-clean.img
-```
-
-or
-
-```bash
-dd if=/dev/sdg bs=4M count=1600 | gzip -c > meteorpi-clean.img.gz
-```
-
-Note that you need to replace `/dev/sdg` with the device corresponding to the
-SD card. Make sure that the SD card is not mounted before you start taking the
-image, otherwise your image may be corrupted.
-
-The image can subsequently be duplicated onto other SD cards as follows:
-
-```bash
-gunzip -c meteorpi.img.gz | dd of=/dev/sdg bs=4M
-```
-
-Note that it is VERY IMPORTANT to replace `/dev/sdg` with the device
-corresponding to the SD card. If you get the wrong device, you may wipe your
-hard disk instead of the SD card!
-
-Once you have made each copy, use `gparted` to expand the 6GB partition to fill
-the whole SD card.
-
-You should also do this with your master copy before using it to observe.
-
-#### Set each SD card to run the observing code immediately on boot
+#### Set the SD card to run the observing code immediately on boot
 
 Edit the file `/etc/rc.local`. Insert the following lines before `exit 0`:
 
 ```bash
 # Run Pi Gazing
-/home/pi/pi-gazing/src/observatoryControl/observe.sh &
+/home/pi/pi-gazing/src/observe/observe.sh &
 ```
 
-#### Configure your installation
-
-You now need to provide some details about your Pi Gazing installation. If you
-produce multiple SD cards for multiple cameras, you will need to configure each
-one separately.
-
-The file `pi-gazing/configuration/installation_settings.conf` contains a list
-of settings which describe your set up. It is important that you go through and
-set all of these. More information about these settings can be found
-[here](Software-configuration).
-
-In particular, the settings that you **must** configure are: your
-installation's latitude and longitude, your installation's name and unique ID,
-the model of camera and lens that you are using. More details about this can be
-found on our [software configuration](Software-configuration) page.
-
-#### Additional set up
-
-Once you have correctly configured your `installation-info.py` file, you need
-to run a couple of scripts to propagate this into the database.
-
-This process is automated by the Python script
-`pi-gazing/src/cmdLineAdmin/deployPi.py`, which is what we use to do this
-quickly. However, we recommend that you read the source code of this script
-carefully before running it. If you don't understand what this script does,
-it's much safer to do things manually be following the steps below.
-
-1. Add your observatory's details to the database
-
-   You need to run the script
-
-```bash
-pi-gazing/src/cmd_line_admin/update_observatory_status.py
-```
-
-	You will be asked a series of questions allowing you to manually enter the
-latitude, longitude, lens name, etc. If these are correctly set in your
-`installation-info.py` file, you can simply press enter each time to accept the
-defaults.
-
-2. Set up a web interface user account
-
-   You need to create user logins for the observatory's web interface:
-
-```bash
-pi-gazing/src/cmd_line_admin/update_user.py
-```
-
-	You should leave the `roles` option as its default value of `user voter
-obstory_admin import` to give the account you create full administrative
-privileges. Run the script multiple times to create multiple logins. Note that
-you can create more account later through the web interface if required.
-
-3. Configure your observatory to upload its data to an external server (optional)
-
-	If this is required, you need to have added your log in details to the
-remote server to the file `installation_info.py` (see our [software
-configuration](Software-configuration) page). Then, run the script:
-
-```bash
-pi-gazing/src/initialisation/default_exports.py
-```
-
-	This will configure your camera to upload all events and images to the
-remote server. If you don't run this, the installation will not upload its data
-to any external location.
-
-### Optional step: adding a hard disk to the setup
-
-Pi Gazing cameras typically generate around 250-350MB of data each night. We
-prefer to use large SD cards, as 64GB SD cards are now available for a
-reasonable price and hard disks can a susceptible to failure when exposed to
-large temperature changes in an outdoor environment.
-
-However, if you want to store your observations on an external hard disk,
-rather than on the SD card, the steps below can be followed.
-
-#### Add the external harddisk to file system table
-
-Create a directory to mount the hard disk into:
-
-```bash
-mkdir -p /mnt/harddisk
-```
-
-Edit the file `/etc/fstab` and add this line:
-
-```
-/dev/sda1 /mnt/harddisk  ext4  defaults,noauto 0 0
-```
-
-The `noauto` setting is necessary to allow the Pi to boot up when the hard disk
-is not plugged in. However it does mean the software needs to check whether the
-hard disk is present. Possibly omit this setting in production systems.
-
-#### Link the external hark disk into the pi-gazing software installation
-
-By default, the meteor pi software dumps its data files into a directory called
-`datadir` in the root of the git working copy. To get it to dump the data onto
-the hard disk rather than the SD card, create a symbolic link:
-
-```bash
-ln -s /mnt/harddisk/pi/ datadir
-```
