@@ -23,7 +23,7 @@ building a number of pieces of software from source.  This is scripted to
 happen automatically, so that you can leave the Pi unattended while the
 software installs.
 
-Start from the latest 32-bit version of Ubuntu (i.e. ARMv7/aarch32; not
+Start from the latest 32-bit version of Ubuntu MATE (i.e. ARMv7/aarch32; not
 ARMv8/aarch64), which is available as an SD card image. You can copy it onto an
 SD card as follows, being careful to replace `/dev/sdg` with the Linux device
 corresponding to your SD card (getting this wrong may corrupt your hard disk!).
@@ -33,8 +33,8 @@ Note that the video acceleration features are not supported by ARMv8/aarch64
 kernels, so Pi Gazing will fail to build if you select a 64-bit operating
 system.
 
-To download the latest image of Ubuntu 18.04 from the Ubuntu website, see the
-instructions on this page: <https://ubuntu-mate.org/download/>
+To download the latest image of Ubuntu MATE 18.04, see the instructions on this
+page: <https://ubuntu-mate.org/download/>
 
 ```bash
 wget https://ubuntu-mate.org/raspberry-pi/ubuntu-mate-18.04.2-beta1-desktop-armhf+raspi-ext4.img.xz
@@ -47,73 +47,34 @@ sudo sync
 Insert the SD card into your Raspberry Pi, and connect a keyboard and monitor.
 Boot the Raspberry Pi.
 
-When you are asked to log in, the default username and password are `ubuntu`
-and `ubuntu`.
+Once the graphical environment starts up, you will be guided through assigning
+your Raspberry Pi a name and setting up a user account.
 
-You will be asked to immediately set a new password for the `ubuntu` account,
-and then you will be presented with a Linux command prompt.
+You will then by prompted to log in, and will be presented with a desktop.
 
-#### Install packages required to make the Pi headless
+Press the key combination CTRL-ALT-T to open a command-line terminal.
 
-```bash
-sudo apt-get install openssh-server vim screen
-```
-
-#### Set up network interface to Pi
-
-Choose a hostname for your pi, e.g. `meteorpi-clean`.
-
-You should edit the file `/etc/hostname` to contain this name. You should also add a line to the file `/etc/hosts` of the form:
+#### Remove the graphical environment, and install packages required to make the Pi headless
 
 ```bash
-127.0.0.1 meteorpi-clean
+sudo apt-get -y install openssh-server vim screen git
+sudo apt-get -y remove mate-desktop xserver-xorg-core
 ```
-
-You now have two options. Either you can assign your Raspberry Pi a static IP
-address, or you can allow it to get its own address via DHCP.
-
-##### Option 1: DHCP
-
-This should already be enabled by default, so you need to do nothing further.
-
-##### Option 2: Static IP address
-
-Create a new file `/etc/netplan/01-netcfg.yaml.` and insert the lines:
-
-```
-network:
-  version: 2
-  renderer: networkd
-  ethernets:
-    enp0s3:
-     dhcp4: no
-     addresses: [192.168.1.222/24]
-     gateway4: 192.168.1.1
-     nameservers:
-       addresses: [8.8.8.8,8.8.4.4]
-```
-
-Replace the IP address `192.168.1.222` with the static IP address you want to
-use, and the gateway address `192.168.1.1` with your gateway address.
-
 #### Reboot the Pi (optional)
 
-At this point, you can reboot the Pi if you wish.
+At this point, you should reboot the Raspberry Pi:
 
-Once the Pi is rebooted, you should be able to log into it from other machines
-on the same network via the address `meteorpi-clean.local` or similar. This may
-make it easier to continue with the following steps while working on other
-things.
+```bash
+sudo reboot
+```
+
+... or alternatively just switch it off and back on again ...
+
+Once the Pi is rebooted, you should be able to log in to a command prompt.
 
 #### Fetch the Pi Gazing source code
 
-First, you need to install `git` in order to fetch the Pi Gazing source code:
-
-```bash
-sudo apt-get -y install git
-```
-
-You can then fetch the Pi Gazing source code as follows:
+Fetch the Pi Gazing source code as follows:
 
 ```bash
 git clone https://github.com/dcf21/pi-gazing.git
