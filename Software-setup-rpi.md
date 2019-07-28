@@ -23,18 +23,22 @@ building a number of pieces of software from source.  This is scripted to
 happen automatically, so that you can leave the Pi unattended while the
 software installs.
 
-Start from the latest version of Ubuntu, which is available as a 4GB SD card
-image. You can copy it onto an SD card as follows, being careful to replace
-`/dev/sdg` with the Linux device corresponding to your SD card (getting this
-wrong may corrupt your hard disk!). More information is available on the
-Raspberry Pi website.
+Start from the latest 32-bit version of Ubuntu (i.e. ARMv7/aarch32; not
+ARMv8/aarch64), which is available as an SD card image. You can copy it onto an
+SD card as follows, being careful to replace `/dev/sdg` with the Linux device
+corresponding to your SD card (getting this wrong may corrupt your hard disk!).
+More information is available on the Raspberry Pi website.
+
+Note that the video acceleration features are not supported by ARMv8/aarch64
+kernels, so Pi Gazing will fail to build if you select a 64-bit operating
+system.
 
 To download the latest image of Ubuntu 18.04 from the Ubuntu website, see the
-instructions on this page: <https://ubuntu.com/download/iot/raspberry-pi-2-3>
+instructions on this page: <https://ubuntu-mate.org/download/>
 
 ```bash
-wget http://cdimage.ubuntu.com/releases/bionic/release/ubuntu-18.04.2-preinstalled-server-arm64+raspi3.img.xz
-xzcat ubuntu-18.04.2-preinstalled-server-arm64+raspi3.img.xz | sudo dd of=/dev/sdg bs=32M status=progress
+wget https://ubuntu-mate.org/raspberry-pi/ubuntu-mate-18.04.2-beta1-desktop-armhf+raspi-ext4.img.xz
+xzcat ubuntu-mate-18.04.2-beta1-desktop-armhf+raspi-ext4.img.xz | sudo dd of=/dev/sdg bs=32M status=progress
 sudo sync
 ```
 
