@@ -6,13 +6,13 @@ The total cost of the parts below is currently around £470.
 * Camera
   - We use a Watec 902H2 ultimate camera, on the grounds of its good low-light
     performance.
-  - Widely available on eBay for around £270 each
+  - Available on eBay for around £270 each
 
 * Lens
   - We recommend using a wide-field lens so that your camera can see as much of
     the sky as possible.
-  - We usually use VF-DCD-AI-3.5-18-C-2MP from stock optics, costing £55.90
-    each
+  - We currently use a Siemens 1/2" F1.2 4-12mm Varifocal Auto Iris C Mount
+    CCTV Lens, which is cheaply available
 
 * CCTV camera housing
   - You will need a weather-proof housing for your camera.
@@ -23,8 +23,8 @@ The total cost of the parts below is currently around £470.
   - We recommend using a Genie TPH4000. These cost around £40 new, but are
     often available on eBay for significantly less.
 
-* Raspberry Pi 3 Model B+
-  - Available for around £30 each.
+* Raspberry Pi 4 Model B
+  - Available for around £50 each.
 
 * Local storage: SD card
   - Large capacity SD cards are now available very cheaply. However, beware of

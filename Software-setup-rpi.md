@@ -1,6 +1,6 @@
 # Pi Gazing software setup (Raspberry Pi)
 
-This page lists the steps we follow to set up a Raspberry Pi 3 Model B+ to
+This page lists the steps we follow to set up a Raspberry Pi 4 Model B to
 control a Pi Gazing observatory.  [Separately](Software-setup-pc), you can find
 the steps we follow to set up a desktop PC or laptop to take the place of the
 Raspberry Pi.
@@ -23,44 +23,39 @@ building a number of pieces of software from source.  This is scripted to
 happen automatically, so that you can leave the Pi unattended while the
 software installs.
 
-Start from the latest 32-bit version of Ubuntu MATE (i.e. ARMv7/aarch32; not
-ARMv8/aarch64), which is available as an SD card image. You can copy it onto an
-SD card as follows, being careful to replace `/dev/sdg` with the Linux device
-corresponding to your SD card (getting this wrong may corrupt your hard disk!).
-More information is available on the Raspberry Pi website.
+Start from the latest version of Raspbian Buster Lite, which is available as an
+SD card image. You can copy it onto an SD card as follows, being careful to
+replace `/dev/sdg` with the Linux device corresponding to your SD card (getting
+this wrong may corrupt your hard disk!).  More information is available on the
+Raspberry Pi website.
 
-Note that the video acceleration features are not supported by ARMv8/aarch64
-kernels, so Pi Gazing will fail to build if you select a 64-bit operating
-system.
-
-To download the latest image of Ubuntu MATE 18.04, see the instructions on this
-page: <https://ubuntu-mate.org/download/>
+To download the latest image of Raspbian Buster Lite, see the instructions on
+this page: <https://www.raspberrypi.org/downloads/raspbian/>
 
 ```bash
-wget https://ubuntu-mate.org/raspberry-pi/ubuntu-mate-18.04.2-beta1-desktop-armhf+raspi-ext4.img.xz
-xzcat ubuntu-mate-18.04.2-beta1-desktop-armhf+raspi-ext4.img.xz | sudo dd of=/dev/sdg bs=32M status=progress
+wget https://downloads.raspberrypi.org/raspbian_lite/images/raspbian_lite-2020-02-14/2020-02-13-raspbian-buster-lite.zip
+unzip 2020-02-13-raspbian-buster-lite.zip
+cat 2020-02-13-raspbian-buster-lite.img | sudo dd of=/dev/sdg bs=32M status=progress
 sudo sync
 ```
 
 #### Setting the Pi
 
-Insert the SD card into your Raspberry Pi, and connect a keyboard and monitor.
-Boot the Raspberry Pi.
+Insert the SD card into your Raspberry Pi, and connect a keyboard, monitor, and
+network cable.  Boot the Raspberry Pi.
 
-Once the graphical environment starts up, you will be guided through assigning
-your Raspberry Pi a name and setting up a user account.
+Once the Pi starts up, you can log in with the username `pi` and the password
+`raspberry`.
 
-You will then by prompted to log in, and will be presented with a desktop.
-
-Press the key combination CTRL-ALT-T to open a command-line terminal.
-
-#### Remove the graphical environment, and install packages required to make the Pi headless
+#### Istall packages required to make the Pi headless
 
 ```bash
+sudo apt-get update
 sudo apt-get -y install openssh-server vim screen git
-sudo apt-get -y remove mate-desktop xserver-xorg-core
+touch /boot/ssh
 ```
-#### Reboot the Pi (optional)
+
+#### Reboot the Pi
 
 At this point, you should reboot the Raspberry Pi:
 
@@ -68,9 +63,8 @@ At this point, you should reboot the Raspberry Pi:
 sudo reboot
 ```
 
-... or alternatively just switch it off and back on again ...
-
-Once the Pi is rebooted, you should be able to log in to a command prompt.
+Once the Pi is rebooted, you should be able to log in again at a command
+prompt.
 
 #### Fetch the Pi Gazing source code
 
@@ -103,7 +97,7 @@ export observations to an external server.
 #### Build the Pi Gazing code, and install dependent software
 
 You are now ready to build the Pi Gazing software. This step may take around 6
-hours on a Raspberry Pi.
+hours.
 
 ```bash
 cd pi-gazing
